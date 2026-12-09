@@ -14,8 +14,10 @@ import {
 import { formatRupiah } from '@/lib/format';
 import type { DemoRole } from '@/lib/roles';
 import type { BudgetAccountView, RevisionPreviewResult } from '@/lib/treasury-service';
+import { cn } from '@/lib/utils';
 
 import { BookingConfirmationCard } from './BookingConfirmationCard';
+import { COPILOT_MARKDOWN_TAG_RENDERERS } from './copilot-markdown';
 import { TagihanTrackingCard, parseTrackResult } from './TagihanTrackingCard';
 
 interface CopilotSessionBridgeProps {
@@ -24,6 +26,7 @@ interface CopilotSessionBridgeProps {
   unitCode: string;
   accounts: ReadonlyArray<BudgetAccountView>;
   revisionPreview: RevisionPreviewResult | null;
+  isFullscreen?: boolean;
   onBookingConfirmed: () => Promise<void> | void;
 }
 
@@ -33,6 +36,7 @@ export function CopilotSessionBridge({
   unitCode,
   accounts,
   revisionPreview,
+  isFullscreen = false,
   onBookingConfirmed,
 }: CopilotSessionBridgeProps) {
   const { sendMessage, isLoading } = useCopilotChatInternal();
@@ -200,27 +204,29 @@ export function CopilotSessionBridge({
   return (
     <div className="mike-copilot-theme flex min-h-0 flex-1 flex-col">
       <div className="border-b border-line bg-well/60 px-3.5 py-2.5">
-        <p className="text-[11px] font-medium text-ink-3">Quick Prompt ({role})</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {prompts.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              disabled={isLoading}
-              onClick={() => {
-                void handleQuickPrompt(prompt);
-              }}
-              data-testid="quick-prompt-chip"
-              className="press inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 text-left text-xs font-medium text-ink-2 hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <ArrowUpRight
-                className="h-3 w-3 shrink-0 text-ink-3"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>{prompt}</span>
-            </button>
-          ))}
+        <div className={cn(isFullscreen && 'mx-auto w-full max-w-4xl')}>
+          <p className="text-[11px] font-medium text-ink-3">Quick Prompt ({role})</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {prompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                disabled={isLoading}
+                onClick={() => {
+                  void handleQuickPrompt(prompt);
+                }}
+                data-testid="quick-prompt-chip"
+                className="press inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 text-left text-xs font-medium text-ink-2 hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <ArrowUpRight
+                  className="h-3 w-3 shrink-0 text-ink-3"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{prompt}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -229,6 +235,7 @@ export function CopilotSessionBridge({
           className="h-full"
           instructions={buildSystemInstructions(role)}
           suggestions={[]}
+          markdownTagRenderers={COPILOT_MARKDOWN_TAG_RENDERERS}
           labels={{
             title: 'MIKE Copilot',
             initial: ROLE_CHAT_LABELS[role].initial,

@@ -94,6 +94,100 @@
   font-family: inherit;
 }
 
+.mike-copilot-theme .copilotKitMessage.copilotKitAssistantMessage {
+  width: 100%;
+  min-width: 0;
+}
+
+.mike-copilot-theme .copilotKitMarkdown {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.mike-copilot-theme .mike-md-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0.75rem 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background-color: var(--surface);
+}
+
+.mike-copilot-theme .copilotKitMarkdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.mike-copilot-theme .copilotKitMarkdown > table {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin: 0.75rem 0;
+  background-color: var(--surface);
+}
+
+.mike-copilot-theme .copilotKitMarkdown thead {
+  background-color: var(--well);
+}
+
+.mike-copilot-theme .copilotKitMarkdown th {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+
+.mike-copilot-theme .copilotKitMarkdown td {
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.mike-copilot-theme .copilotKitMarkdown tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.mike-copilot-theme .copilotKitMarkdown tbody tr:nth-child(even) {
+  background-color: rgb(239 238 235 / 0.35);
+}
+
+.mike-copilot-theme .copilotKitMarkdown tbody tr:hover {
+  background-color: rgb(239 238 235 / 0.65);
+  transition: background-color 150ms ease;
+}
+
+.mike-copilot-theme .copilotKitMarkdown th[align="right"],
+.mike-copilot-theme .copilotKitMarkdown td[align="right"],
+.mike-copilot-theme .copilotKitMarkdown td[data-numeric="true"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mike-copilot-theme .copilotKitMarkdown th[align="center"],
+.mike-copilot-theme .copilotKitMarkdown td[align="center"] {
+  text-align: center;
+}
+
+.mike-copilot-fullscreen .copilotKitMessages,
+.mike-copilot-fullscreen .copilotKitInput {
+  width: 100%;
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

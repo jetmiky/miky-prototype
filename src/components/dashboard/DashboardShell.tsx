@@ -44,8 +44,13 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSplitMode, setIsSplitMode] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [chatSessionKey, setChatSessionKey] = useState(0);
   const [revisionPreview, setRevisionPreview] = useState<RevisionPreviewResult | null>(null);
+
+  const handleExitFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+  }, []);
 
   const refreshDashboard = useCallback(async () => {
     const dashRes = await fetch('/api/dashboard', { cache: 'no-store' });
@@ -191,9 +196,22 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
             revisionPreview={role === 'KEU-SATKER' ? revisionPreview : null}
             isOpen={isChatOpen}
             isSplitMode={isSplitMode}
+            isFullscreen={isFullscreen}
             onOpen={() => setIsChatOpen(true)}
-            onClose={() => setIsChatOpen(false)}
-            onToggleSplitMode={() => setIsSplitMode((prev) => !prev)}
+            onClose={() => {
+              setIsChatOpen(false);
+              setIsFullscreen(false);
+            }}
+            onToggleSplitMode={() => {
+              if (isFullscreen) {
+                setIsFullscreen(false);
+                setIsSplitMode(true);
+                return;
+              }
+              setIsSplitMode((prev) => !prev);
+            }}
+            onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+            onExitFullscreen={handleExitFullscreen}
             onBookingConfirmed={refreshDashboard}
           />
         </div>
