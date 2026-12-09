@@ -8,11 +8,39 @@ import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
 import { NO_STORE_HEADERS } from '@/lib/api-helpers';
+import type { RateLimiter } from '@/lib/rate-limit';
+import { createRateLimiter, getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 const SUBQ_BASE_URL = 'https://api.subq.ai/v1';
 const SUBQ_MODEL = 'subq-savant-1.4';
+const DEFAULT_RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+let activeMaxRequests: number | null = null;
+let copilotRateLimiter: RateLimiter | null = null;
+
+function parseRateLimitMax(): number {
+  const raw = process.env.COPILOT_RATE_LIMIT_MAX?.trim();
+  if (!raw) {
+    return DEFAULT_RATE_LIMIT_MAX;
+  }
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_RATE_LIMIT_MAX;
+}
+
+function getCopilotRateLimiter(): RateLimiter {
+  const configuredMax = parseRateLimitMax();
+  if (!copilotRateLimiter || configuredMax !== activeMaxRequests) {
+    activeMaxRequests = configuredMax;
+    copilotRateLimiter = createRateLimiter({
+      windowMs: RATE_LIMIT_WINDOW_MS,
+      maxRequests: activeMaxRequests,
+    });
+  }
+  return copilotRateLimiter;
+}
 
 function getSubqApiKey(): string | null {
   const value = process.env.SUBQ_API_KEY?.trim();
@@ -20,6 +48,21 @@ function getSubqApiKey(): string | null {
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const clientIp = getClientIp(req.headers);
+  const rateLimit = getCopilotRateLimiter().check(clientIp);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: 'Terlalu banyak permintaan ke Copilot. Silakan tunggu sebentar.' },
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          'Retry-After': String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   const apiKey = getSubqApiKey();
   if (!apiKey) {
     return NextResponse.json(
