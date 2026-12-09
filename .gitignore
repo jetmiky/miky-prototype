@@ -1,1 +1,12 @@
 /node_modules/
+/.next/
+/out/
+.env*
+data/*.db
+*.db
+*.db-wal
+*.db-shm
+.pm2/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
