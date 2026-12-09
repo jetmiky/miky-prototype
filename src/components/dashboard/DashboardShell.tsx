@@ -1,8 +1,11 @@
 'use client';
 
 import { CopilotKit } from '@copilotkit/react-core';
+import { Download, Maximize2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
+
+import { PrototypeToastButton } from '@/components/prototype/PrototypeToastButton';
 
 import { isDemoRole } from '@/lib/roles';
 import type { DemoRole } from '@/lib/roles';
@@ -122,9 +125,33 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
                   Pemantauan ketersediaan pagu Pra-SAKTI dan konsistensi penarikan dana ({dashboard.unitCode}).
                 </p>
               </div>
-              <span className="font-mono text-xs text-ink-3">
-                KRO 4821.EBA.994 • SQLite Live Read
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <PrototypeToastButton
+                  label="Ekspor PDF"
+                  description="Ekspor laporan dashboard ke PDF belum tersedia di versi PoC."
+                  icon={
+                    <Download
+                      className="h-3.5 w-3.5 text-ink-3"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  }
+                />
+                <PrototypeToastButton
+                  label="Fullscreen"
+                  description="Mode layar penuh belum tersedia di versi PoC."
+                  icon={
+                    <Maximize2
+                      className="h-3.5 w-3.5 text-ink-3"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  }
+                />
+                <span className="font-mono text-xs text-ink-3">
+                  KRO 4821.EBA.994 • SQLite Live Read
+                </span>
+              </div>
             </div>
 
             <div className="animate-fade-up" style={{ animationDelay: '40ms' }}>
