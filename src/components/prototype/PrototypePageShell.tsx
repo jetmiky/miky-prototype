@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { LogoutButton } from '@/components/auth/LogoutButton';
 import { Badge } from '@/components/ui/badge';
 import { APP_NAV_LINKS } from '@/lib/prototype-data';
 import { cn } from '@/lib/utils';
@@ -74,12 +75,15 @@ export function PrototypePageShell({
             </nav>
           </div>
 
-          <Link
-            href="/"
-            className="press w-fit rounded-control border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-2 hover:border-line-strong hover:text-ink"
-          >
-            ← Kembali ke Dashboard Fungsional
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/"
+              className="press w-fit rounded-control border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-2 hover:border-line-strong hover:text-ink"
+            >
+              ← Kembali ke Dashboard Fungsional
+            </Link>
+            <LogoutButton />
+          </div>
         </div>
       </header>
 

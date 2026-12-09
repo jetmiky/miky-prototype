@@ -1,35 +1,81 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
+import {
+  getConfiguredAuthCredentials,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from '@/lib/auth-session';
 import { verifyBasicAuthHeader } from '@/lib/basic-auth';
 
-/**
- * Enforces HTTP Basic Auth across UI and API routes when BASIC_AUTH_USER and
- * BASIC_AUTH_PASS are both configured in the server environment.
- * Fails closed (503) in production if credentials are missing.
- */
-export function middleware(request: NextRequest): NextResponse {
-  const expectedUser = process.env.BASIC_AUTH_USER?.trim();
-  const expectedPass = process.env.BASIC_AUTH_PASS?.trim();
+function isStaticAssetPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/_next/static/') ||
+    pathname.startsWith('/_next/image/') ||
+    pathname === '/favicon.ico'
+  );
+}
 
-  if (!expectedUser || !expectedPass) {
+/**
+ * Enforces session-cookie authentication across UI and API routes when BASIC_AUTH_USER
+ * and BASIC_AUTH_PASS are configured. Fails closed (503) in production if missing.
+ * Browser routes redirect to /login; /api/* routes return 401 JSON without Basic prompt.
+ */
+export async function middleware(request: NextRequest): Promise<NextResponse> {
+  const { pathname, search } = request.nextUrl;
+
+  if (isStaticAssetPath(pathname)) {
+    return NextResponse.next();
+  }
+
+  const creds = getConfiguredAuthCredentials();
+  if (!creds) {
     if (process.env.NODE_ENV === 'production') {
-      return new NextResponse('Basic Auth credentials not configured', { status: 503 });
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json(
+          { error: 'Authentication credentials not configured' },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+      return new NextResponse('Authentication credentials not configured', { status: 503 });
     }
     return NextResponse.next();
   }
 
-  const authHeader = request.headers.get('authorization');
-  if (!verifyBasicAuthHeader(authHeader, expectedUser, expectedPass)) {
-    return new NextResponse('Authentication required', {
-      status: 401,
-      headers: {
-        'WWW-Authenticate': 'Basic realm="MIKE Demo"',
-      },
-    });
+  if (pathname === '/api/login' || pathname === '/api/logout') {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const hasValidCookie = await verifySessionToken(sessionToken, creds.user, creds.pass);
+  const hasValidBasic = hasValidCookie
+    ? false
+    : verifyBasicAuthHeader(request.headers.get('authorization'), creds.user, creds.pass);
+  const isAuthenticated = hasValidCookie || hasValidBasic;
+
+  if (pathname === '/login') {
+    if (isAuthenticated) {
+      return NextResponse.redirect(new URL('/', request.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (isAuthenticated) {
+    return NextResponse.next();
+  }
+
+  if (pathname.startsWith('/api/')) {
+    return NextResponse.json(
+      { error: 'Authentication required' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  const loginUrl = new URL('/login', request.url);
+  if (pathname !== '/') {
+    loginUrl.searchParams.set('next', `${pathname}${search}`);
+  }
+  return NextResponse.redirect(loginUrl);
 }
 
 export const config = {
