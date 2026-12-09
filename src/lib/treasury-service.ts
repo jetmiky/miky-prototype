@@ -1,8 +1,16 @@
 import { asc, desc, eq, sql } from 'drizzle-orm';
 
 import { getDb, getSqlite } from '@/db';
-import { budgetAccounts, rpdMonthly, tagihan } from '@/db/schema';
+import { budgetAccounts, revisionRequests, rpdMonthly, tagihan } from '@/db/schema';
 import { DEMO_DATE, DEMO_DATE_LABEL, DEMO_FISCAL_YEAR, DEMO_UNIT_CODE } from '@/db/seed';
+import { formatRupiah } from './format';
+import {
+  ALLOWED_REVISION_SOURCE,
+  ALLOWED_REVISION_TARGET,
+  EXPECTED_REVISION_FISCAL_YEAR,
+  RevisionValidationError,
+} from './revisi-pdf-parser';
+import type { ParsedRevisionProposal } from './revisi-pdf-parser';
 import type { DemoRole } from './roles';
 
 const MONTH_LABELS = [
@@ -366,6 +374,308 @@ export function confirmFullboardBooking(input: {
       idempotent: false,
       tagihan: toTagihanRecord(inserted),
       account: toBudgetAccountView(updatedAccount),
+    };
+  })();
+}
+
+export interface RevisionProposalPayload {
+  requestCode: string;
+  fiscalYear: number;
+  sourceAccountCode: string;
+  targetAccountCode: string;
+  sourceSemula: number;
+  sourceMenjadi: number;
+  targetSemula: number;
+  targetMenjadi: number;
+}
+
+export interface RevisionPreviewRow {
+  code: string;
+  name: string;
+  roleInShift: 'ASAL' | 'TUJUAN';
+  semula: number;
+  menjadi: number;
+  delta: number;
+  realisasi: number;
+  outstanding: number;
+  blocked: number;
+  currentSisaPaguEfektif: number;
+  projectedSisaPaguEfektif: number;
+}
+
+export type RevisionPreviewStatus = 'VALID' | 'CONFLICT_BALANCE' | 'STALE_SEMULA';
+
+export interface RevisionPreviewResult {
+  requestCode: string;
+  fiscalYear: number;
+  sourceAccountCode: string;
+  targetAccountCode: string;
+  sourceRow: RevisionPreviewRow;
+  targetRow: RevisionPreviewRow;
+  totalSemula: number;
+  totalMenjadi: number;
+  status: RevisionPreviewStatus;
+  canApprove: boolean;
+  conflictReason: string | null;
+  rpdNote: string;
+}
+
+export interface RevisionApprovalResult {
+  approvedRevision: {
+    requestCode: string;
+    fiscalYear: number;
+    sourceAccountCode: string;
+    targetAccountCode: string;
+    sourceSemula: number;
+    sourceMenjadi: number;
+    targetSemula: number;
+    targetMenjadi: number;
+    status: string;
+    approvedAt: string;
+  };
+  accounts: Array<BudgetAccountView>;
+}
+
+function assertNonNegativeInt(value: unknown, label: string): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+    throw new RevisionValidationError(`${label} harus berupa bilangan bulat non-negatif.`);
+  }
+  return value;
+}
+
+function normalizeRevisionProposal(input: RevisionProposalPayload): RevisionProposalPayload {
+  if (typeof input.requestCode !== 'string' || input.requestCode.trim().length === 0) {
+    throw new RevisionValidationError('Nomor dokumen revisi wajib diisi.');
+  }
+  if (input.fiscalYear !== EXPECTED_REVISION_FISCAL_YEAR) {
+    throw new RevisionValidationError(
+      `Tahun anggaran revisi (${input.fiscalYear}) tidak cocok dengan ${EXPECTED_REVISION_FISCAL_YEAR}.`,
+    );
+  }
+  if (
+    input.sourceAccountCode !== ALLOWED_REVISION_SOURCE ||
+    input.targetAccountCode !== ALLOWED_REVISION_TARGET
+  ) {
+    throw new RevisionValidationError(
+      `Arah pergeseran tidak diizinkan: hanya ${ALLOWED_REVISION_SOURCE} -> ${ALLOWED_REVISION_TARGET} yang didukung.`,
+    );
+  }
+
+  const sourceSemula = assertNonNegativeInt(input.sourceSemula, 'Semula akun asal');
+  const sourceMenjadi = assertNonNegativeInt(input.sourceMenjadi, 'Menjadi akun asal');
+  const targetSemula = assertNonNegativeInt(input.targetSemula, 'Semula akun tujuan');
+  const targetMenjadi = assertNonNegativeInt(input.targetMenjadi, 'Menjadi akun tujuan');
+
+  if (sourceSemula + targetSemula !== sourceMenjadi + targetMenjadi) {
+    throw new RevisionValidationError('Total Semula harus sama dengan Total Menjadi.');
+  }
+
+  return {
+    requestCode: input.requestCode.trim(),
+    fiscalYear: input.fiscalYear,
+    sourceAccountCode: input.sourceAccountCode,
+    targetAccountCode: input.targetAccountCode,
+    sourceSemula,
+    sourceMenjadi,
+    targetSemula,
+    targetMenjadi,
+  };
+}
+
+function getAccountOrThrow(code: string): typeof budgetAccounts.$inferSelect {
+  const db = getDb();
+  const row = db.select().from(budgetAccounts).where(eq(budgetAccounts.code, code)).get();
+  if (!row) {
+    throw new RevisionValidationError(`Akun anggaran ${code} tidak ditemukan.`);
+  }
+  return row;
+}
+
+function buildPreviewRow(
+  account: typeof budgetAccounts.$inferSelect,
+  roleInShift: 'ASAL' | 'TUJUAN',
+  semula: number,
+  menjadi: number,
+): RevisionPreviewRow {
+  const obligations = account.realisasi + account.outstanding + account.blocked;
+  return {
+    code: account.code,
+    name: account.name,
+    roleInShift,
+    semula,
+    menjadi,
+    delta: menjadi - semula,
+    realisasi: account.realisasi,
+    outstanding: account.outstanding,
+    blocked: account.blocked,
+    currentSisaPaguEfektif: computeSisaPaguEfektif(account),
+    projectedSisaPaguEfektif: menjadi - obligations,
+  };
+}
+
+/**
+ * Validates a parsed revision proposal against live SQLite balances without mutating the DB.
+ */
+export function validateRevisionProposal(
+  proposal: RevisionProposalPayload | ParsedRevisionProposal,
+): RevisionPreviewResult {
+  const normalized = normalizeRevisionProposal(proposal);
+  const sourceAccount = getAccountOrThrow(normalized.sourceAccountCode);
+  const targetAccount = getAccountOrThrow(normalized.targetAccountCode);
+
+  const sourceRow = buildPreviewRow(
+    sourceAccount,
+    'ASAL',
+    normalized.sourceSemula,
+    normalized.sourceMenjadi,
+  );
+  const targetRow = buildPreviewRow(
+    targetAccount,
+    'TUJUAN',
+    normalized.targetSemula,
+    normalized.targetMenjadi,
+  );
+
+  const rpdNote =
+    'rpdNote' in proposal && typeof proposal.rpdNote === 'string'
+      ? proposal.rpdNote
+      : 'Tidak ada catatan RPD.';
+
+  let status: RevisionPreviewStatus = 'VALID';
+  let conflictReason: string | null = null;
+
+  if (
+    normalized.sourceSemula !== sourceAccount.paguRevisi ||
+    normalized.targetSemula !== targetAccount.paguRevisi
+  ) {
+    status = 'STALE_SEMULA';
+    conflictReason = `Nilai Semula pada PDF sudah kedaluwarsa. Pagu Revisi terkini: ${sourceAccount.code} ${formatRupiah(sourceAccount.paguRevisi)} dan ${targetAccount.code} ${formatRupiah(targetAccount.paguRevisi)}.`;
+  } else if (sourceRow.projectedSisaPaguEfektif < 0) {
+    status = 'CONFLICT_BALANCE';
+    const obligations = sourceAccount.realisasi + sourceAccount.outstanding + sourceAccount.blocked;
+    conflictReason = `Konflik saldo pada akun ${sourceAccount.code}: Pagu Menjadi ${formatRupiah(sourceRow.menjadi)} lebih kecil dari total kewajiban berjalan (${formatRupiah(obligations)}), sehingga Sisa Pagu Efektif menjadi ${formatRupiah(sourceRow.projectedSisaPaguEfektif)}.`;
+  } else if (targetRow.projectedSisaPaguEfektif < 0) {
+    status = 'CONFLICT_BALANCE';
+    conflictReason = `Konflik saldo pada akun ${targetAccount.code}: Sisa Pagu Efektif proyeksi menjadi ${formatRupiah(targetRow.projectedSisaPaguEfektif)}.`;
+  }
+
+  return {
+    requestCode: normalized.requestCode,
+    fiscalYear: normalized.fiscalYear,
+    sourceAccountCode: normalized.sourceAccountCode,
+    targetAccountCode: normalized.targetAccountCode,
+    sourceRow,
+    targetRow,
+    totalSemula: normalized.sourceSemula + normalized.targetSemula,
+    totalMenjadi: normalized.sourceMenjadi + normalized.targetMenjadi,
+    status,
+    canApprove: status === 'VALID',
+    conflictReason,
+    rpdNote,
+  };
+}
+
+/**
+ * Atomically approves a validated 524114 -> 524111 revision, updating both Pagu Revisi
+ * values and revision request status inside a single SQLite transaction (never storing PDF/RPD notes).
+ */
+export function approveRevisionProposal(input: {
+  role: DemoRole;
+  proposal: RevisionProposalPayload;
+}): RevisionApprovalResult {
+  if (input.role !== 'KEU-SATKER') {
+    throw new RoleForbiddenError('Hanya role KEU-SATKER yang dapat menyetujui revisi anggaran.');
+  }
+
+  const normalized = normalizeRevisionProposal(input.proposal);
+  const db = getDb();
+  const sqlite = getSqlite();
+
+  return sqlite.transaction(() => {
+    const preview = validateRevisionProposal(normalized);
+    if (!preview.canApprove) {
+      throw new InsufficientBalanceError(
+        preview.conflictReason ?? 'Usulan revisi tidak memenuhi syarat persetujuan.',
+      );
+    }
+
+    const updatedSource = db
+      .update(budgetAccounts)
+      .set({ paguRevisi: normalized.sourceMenjadi })
+      .where(eq(budgetAccounts.code, normalized.sourceAccountCode))
+      .returning()
+      .get();
+
+    const updatedTarget = db
+      .update(budgetAccounts)
+      .set({ paguRevisi: normalized.targetMenjadi })
+      .where(eq(budgetAccounts.code, normalized.targetAccountCode))
+      .returning()
+      .get();
+
+    if (!updatedSource || !updatedTarget) {
+      throw new Error('Gagal memperbarui Pagu Revisi kedua akun secara atomik.');
+    }
+
+    const approvedAt = new Date().toISOString();
+
+    const existingReq = db
+      .select()
+      .from(revisionRequests)
+      .where(eq(revisionRequests.requestCode, normalized.requestCode))
+      .get();
+
+    if (existingReq) {
+      db.update(revisionRequests)
+        .set({
+          fiscalYear: normalized.fiscalYear,
+          sourceAccountCode: normalized.sourceAccountCode,
+          targetAccountCode: normalized.targetAccountCode,
+          sourceSemula: normalized.sourceSemula,
+          sourceMenjadi: normalized.sourceMenjadi,
+          targetSemula: normalized.targetSemula,
+          targetMenjadi: normalized.targetMenjadi,
+          status: 'APPROVED',
+          approvedAt,
+        })
+        .where(eq(revisionRequests.requestCode, normalized.requestCode))
+        .run();
+    } else {
+      db.insert(revisionRequests)
+        .values({
+          requestCode: normalized.requestCode,
+          fiscalYear: normalized.fiscalYear,
+          sourceAccountCode: normalized.sourceAccountCode,
+          targetAccountCode: normalized.targetAccountCode,
+          sourceSemula: normalized.sourceSemula,
+          sourceMenjadi: normalized.sourceMenjadi,
+          targetSemula: normalized.targetSemula,
+          targetMenjadi: normalized.targetMenjadi,
+          status: 'APPROVED',
+          approvedAt,
+        })
+        .run();
+    }
+
+    const pendingSeed = db
+      .select()
+      .from(revisionRequests)
+      .where(eq(revisionRequests.requestCode, 'REV-2026-0001'))
+      .get();
+    if (pendingSeed && pendingSeed.status === 'PENDING') {
+      db.update(revisionRequests)
+        .set({ status: 'APPROVED', approvedAt })
+        .where(eq(revisionRequests.requestCode, 'REV-2026-0001'))
+        .run();
+    }
+
+    return {
+      approvedRevision: {
+        ...normalized,
+        status: 'APPROVED',
+        approvedAt,
+      },
+      accounts: [toBudgetAccountView(updatedSource), toBudgetAccountView(updatedTarget)],
     };
   })();
 }

@@ -11,8 +11,9 @@ import {
   ROLE_CHAT_LABELS,
   ROLE_PROMPTS,
 } from '@/lib/copilot-context';
+import { formatRupiah } from '@/lib/format';
 import type { DemoRole } from '@/lib/roles';
-import type { BudgetAccountView } from '@/lib/treasury-service';
+import type { BudgetAccountView, RevisionPreviewResult } from '@/lib/treasury-service';
 
 import { BookingConfirmationCard } from './BookingConfirmationCard';
 
@@ -21,6 +22,7 @@ interface CopilotSessionBridgeProps {
   fiscalYear: number;
   unitCode: string;
   accounts: ReadonlyArray<BudgetAccountView>;
+  revisionPreview: RevisionPreviewResult | null;
   onBookingConfirmed: () => Promise<void> | void;
 }
 
@@ -29,13 +31,14 @@ export function CopilotSessionBridge({
   fiscalYear,
   unitCode,
   accounts,
+  revisionPreview,
   onBookingConfirmed,
 }: CopilotSessionBridgeProps) {
   const { sendMessage, isLoading } = useCopilotChatInternal();
 
   const syntheticReadable = useMemo(
-    () => buildSyntheticCopilotSummary(role, fiscalYear, unitCode, accounts),
-    [accounts, fiscalYear, role, unitCode],
+    () => buildSyntheticCopilotSummary(role, fiscalYear, unitCode, accounts, revisionPreview),
+    [accounts, fiscalYear, revisionPreview, role, unitCode],
   );
 
   useCopilotReadable({
@@ -73,6 +76,73 @@ export function CopilotSessionBridge({
         respond={respond}
       />
     ),
+  });
+
+  useCopilotAction({
+    name: 'ringkasPreviewRevisi',
+    available: role === 'KEU-SATKER' ? 'enabled' : 'disabled',
+    description:
+      'Menampilkan ringkasan hasil cek server untuk preview revisi PDF yang sedang terbuka di dashboard KEU-SATKER (tanpa menulis DB dan tanpa catatan RPD).',
+    parameters: [],
+    handler: async () => {
+      if (role !== 'KEU-SATKER') {
+        return { error: 'Hanya tersedia untuk role KEU-SATKER.' };
+      }
+      if (!revisionPreview) {
+        return { status: 'NO_PREVIEW', message: 'Belum ada PDF revisi yang diunggah di dropzone.' };
+      }
+      return {
+        requestCode: revisionPreview.requestCode,
+        status: revisionPreview.status,
+        canApprove: revisionPreview.canApprove,
+        conflictReason: revisionPreview.conflictReason,
+        source: {
+          code: revisionPreview.sourceRow.code,
+          semula: revisionPreview.sourceRow.semula,
+          menjadi: revisionPreview.sourceRow.menjadi,
+          projectedSisa: revisionPreview.sourceRow.projectedSisaPaguEfektif,
+        },
+        target: {
+          code: revisionPreview.targetRow.code,
+          semula: revisionPreview.targetRow.semula,
+          menjadi: revisionPreview.targetRow.menjadi,
+          projectedSisa: revisionPreview.targetRow.projectedSisaPaguEfektif,
+        },
+      };
+    },
+    render: () => {
+      if (role !== 'KEU-SATKER' || !revisionPreview) {
+        return (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+            Unggah PDF revisi di dropzone dashboard KEU-SATKER untuk melihat hasil cek server.
+          </div>
+        );
+      }
+      return (
+        <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-sm">
+          <p className="font-mono font-semibold text-slate-900">
+            {revisionPreview.requestCode} • {revisionPreview.status}
+          </p>
+          <p className="mt-1 text-slate-600">
+            524114: {formatRupiah(revisionPreview.sourceRow.semula)} →{' '}
+            {formatRupiah(revisionPreview.sourceRow.menjadi)} (Proyeksi sisa:{' '}
+            {formatRupiah(revisionPreview.sourceRow.projectedSisaPaguEfektif)})
+          </p>
+          <p className="text-slate-600">
+            524111: {formatRupiah(revisionPreview.targetRow.semula)} →{' '}
+            {formatRupiah(revisionPreview.targetRow.menjadi)} (Proyeksi sisa:{' '}
+            {formatRupiah(revisionPreview.targetRow.projectedSisaPaguEfektif)})
+          </p>
+          {revisionPreview.conflictReason ? (
+            <p className="mt-1.5 font-medium text-amber-800">{revisionPreview.conflictReason}</p>
+          ) : (
+            <p className="mt-1.5 font-medium text-emerald-700">
+              Valid — silakan klik Setujui pada kartu matriks di dashboard.
+            </p>
+          )}
+        </div>
+      );
+    },
   });
 
   const prompts = ROLE_PROMPTS[role];
