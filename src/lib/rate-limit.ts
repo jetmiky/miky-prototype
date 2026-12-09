@@ -27,21 +27,26 @@ export function resetAllRateLimitersForTests(): void {
 }
 
 /**
- * Extracts client IP from proxy headers (`x-forwarded-for` first entry,
- * falling back to `x-real-ip`, then `'unknown'`).
+ * Extracts client IP from trusted proxy headers (`x-real-ip` first, then the
+ * rightmost `x-forwarded-for` entry to resist client-spoofed left entries,
+ * falling back to `'unknown'`).
  */
 export function getClientIp(headers: Headers): string {
-  const forwardedFor = headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(',')[0]?.trim();
-    if (firstIp) {
-      return firstIp;
-    }
-  }
-
   const realIp = headers.get('x-real-ip')?.trim();
   if (realIp) {
     return realIp;
+  }
+
+  const forwardedFor = headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    const entries = forwardedFor
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0);
+    const rightmostIp = entries.at(-1);
+    if (rightmostIp) {
+      return rightmostIp;
+    }
   }
 
   return 'unknown';

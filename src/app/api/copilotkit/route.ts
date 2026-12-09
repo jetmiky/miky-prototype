@@ -18,11 +18,8 @@ const SUBQ_MODEL = 'subq-savant-1.4';
 const DEFAULT_RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
-let activeMaxRequests = parseRateLimitMax();
-let copilotRateLimiter: RateLimiter = createRateLimiter({
-  windowMs: RATE_LIMIT_WINDOW_MS,
-  maxRequests: activeMaxRequests,
-});
+let activeMaxRequests: number | null = null;
+let copilotRateLimiter: RateLimiter | null = null;
 
 function parseRateLimitMax(): number {
   const raw = process.env.COPILOT_RATE_LIMIT_MAX?.trim();
@@ -35,7 +32,7 @@ function parseRateLimitMax(): number {
 
 function getCopilotRateLimiter(): RateLimiter {
   const configuredMax = parseRateLimitMax();
-  if (configuredMax !== activeMaxRequests) {
+  if (!copilotRateLimiter || configuredMax !== activeMaxRequests) {
     activeMaxRequests = configuredMax;
     copilotRateLimiter = createRateLimiter({
       windowMs: RATE_LIMIT_WINDOW_MS,

@@ -40,9 +40,18 @@ function makeCopilotRequest(headers: Record<string, string>): NextRequest {
   });
 }
 
+function restoreEnv(name: string, original: string | undefined): void {
+  if (original === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = original;
+  }
+}
+
 describe('Basic Auth helper and Next.js middleware', () => {
   const originalUser = process.env.BASIC_AUTH_USER;
   const originalPass = process.env.BASIC_AUTH_PASS;
+  const originalNodeEnv = process.env.NODE_ENV;
 
   beforeEach(() => {
     process.env.BASIC_AUTH_USER = 'demo-judge';
@@ -50,17 +59,9 @@ describe('Basic Auth helper and Next.js middleware', () => {
   });
 
   afterEach(() => {
-    if (originalUser === undefined) {
-      delete process.env.BASIC_AUTH_USER;
-    } else {
-      process.env.BASIC_AUTH_USER = originalUser;
-    }
-
-    if (originalPass === undefined) {
-      delete process.env.BASIC_AUTH_PASS;
-    } else {
-      process.env.BASIC_AUTH_PASS = originalPass;
-    }
+    restoreEnv('BASIC_AUTH_USER', originalUser);
+    restoreEnv('BASIC_AUTH_PASS', originalPass);
+    restoreEnv('NODE_ENV', originalNodeEnv);
   });
 
   it('protects UI and API routes via config.matcher', () => {
@@ -143,7 +144,7 @@ describe('Basic Auth helper and Next.js middleware', () => {
     expect(res.headers.get('x-middleware-next')).toBe('1');
   });
 
-  it('allows requests through when Basic Auth env vars are unset or empty', async () => {
+  it('allows requests through in non-production when Basic Auth env vars are unset', async () => {
     delete process.env.BASIC_AUTH_USER;
     delete process.env.BASIC_AUTH_PASS;
 
@@ -152,6 +153,17 @@ describe('Basic Auth helper and Next.js middleware', () => {
 
     expect(res.status).not.toBe(401);
     expect(res.headers.get('x-middleware-next')).toBe('1');
+  });
+
+  it('fails closed (503) in production when Basic Auth env vars are missing', async () => {
+    delete process.env.BASIC_AUTH_USER;
+    delete process.env.BASIC_AUTH_PASS;
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+
+    const req = new NextRequest('http://localhost:3000/');
+    const res = middleware(req);
+
+    expect(res.status).toBe(503);
   });
 });
 
@@ -168,17 +180,8 @@ describe('Sliding-window rate limiter and POST /api/copilotkit rate limiting', (
 
   afterEach(() => {
     resetAllRateLimitersForTests();
-    if (originalRateLimitMax === undefined) {
-      delete process.env.COPILOT_RATE_LIMIT_MAX;
-    } else {
-      process.env.COPILOT_RATE_LIMIT_MAX = originalRateLimitMax;
-    }
-
-    if (originalSubqKey === undefined) {
-      delete process.env.SUBQ_API_KEY;
-    } else {
-      process.env.SUBQ_API_KEY = originalSubqKey;
-    }
+    restoreEnv('COPILOT_RATE_LIMIT_MAX', originalRateLimitMax);
+    restoreEnv('SUBQ_API_KEY', originalSubqKey);
   });
 
   it('createRateLimiter enforces maxRequests per sliding window and prunes expired entries', () => {
@@ -215,17 +218,19 @@ describe('Sliding-window rate limiter and POST /api/copilotkit rate limiting', (
     });
   });
 
-  it('getClientIp extracts first x-forwarded-for IP, falls back to x-real-ip, then unknown', () => {
+  it('getClientIp prefers x-real-ip, then rightmost x-forwarded-for IP, then unknown', () => {
+    expect(
+      getClientIp(new Headers({ 'x-real-ip': '198.51.100.7', 'x-forwarded-for': '1.1.1.1' })),
+    ).toBe('198.51.100.7');
     expect(getClientIp(new Headers({ 'x-forwarded-for': '203.0.113.10, 10.0.0.1' }))).toBe(
-      '203.0.113.10',
+      '10.0.0.1',
     );
-    expect(getClientIp(new Headers({ 'x-real-ip': '198.51.100.7' }))).toBe('198.51.100.7');
     expect(getClientIp(new Headers())).toBe('unknown');
   });
 
   it('POST /api/copilotkit returns 429 JSON with Retry-After once limit is exceeded without calling Subquadratic', async () => {
     const res1 = await postCopilotkit(
-      makeCopilotRequest({ 'x-forwarded-for': '203.0.113.50, 10.0.0.2' }),
+      makeCopilotRequest({ 'x-forwarded-for': '198.51.100.9, 203.0.113.50' }),
     );
     const res2 = await postCopilotkit(makeCopilotRequest({ 'x-forwarded-for': '203.0.113.50' }));
     expect(res1.status).toBe(200);

@@ -6,12 +6,16 @@ import { verifyBasicAuthHeader } from '@/lib/basic-auth';
 /**
  * Enforces HTTP Basic Auth across UI and API routes when BASIC_AUTH_USER and
  * BASIC_AUTH_PASS are both configured in the server environment.
+ * Fails closed (503) in production if credentials are missing.
  */
 export function middleware(request: NextRequest): NextResponse {
-  const expectedUser = process.env.BASIC_AUTH_USER;
-  const expectedPass = process.env.BASIC_AUTH_PASS;
+  const expectedUser = process.env.BASIC_AUTH_USER?.trim();
+  const expectedPass = process.env.BASIC_AUTH_PASS?.trim();
 
-  if (!expectedUser?.trim() || !expectedPass?.trim()) {
+  if (!expectedUser || !expectedPass) {
+    if (process.env.NODE_ENV === 'production') {
+      return new NextResponse('Basic Auth credentials not configured', { status: 503 });
+    }
     return NextResponse.next();
   }
 

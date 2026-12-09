@@ -66,7 +66,7 @@ From a clean seeded DB (`./scripts/reset-demo-db.sh`):
 2. Open Copilot chat as `SUB-PWK` and run the demo fullboard prompt (e.g., 25 participants, 2 days in Jakarta, account `524114`).
 3. Confirm live SSE streaming renders the confirmation card (`renderAndWaitForResponse`).
 4. Click **Kunci Pagu & Ajukan** and verify:
-   - A `Tagihan` number is issued (`TGH-...`).
+   - A `Tagihan` number is issued (`TAG-2026-...`).
    - Account `524114` `Blocked` increases by `Rp47.500.000` and `Sisa Pagu Efektif` drops from `Rp65.000.000` to `Rp17.500.000` live in split view.
    - `Realisasi` and the RPD chart remain unchanged.
 
