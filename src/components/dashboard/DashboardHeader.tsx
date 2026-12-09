@@ -88,11 +88,12 @@ export function DashboardHeader({
           <div
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1"
             role="group"
-            aria-label="Simulasi Role Demo"
+            aria-label="Simulasi Role Demo (bukan login produksi)"
+            title="Simulasi Role Demo (bukan login produksi)"
           >
             <span className="hidden items-center gap-1 px-2 text-[11px] font-medium text-slate-500 sm:inline-flex">
               <UserCheck className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-              Role:
+              Simulasi Role:
             </span>
             {DEMO_ROLES.map((candidate) => {
               const active = role === candidate;

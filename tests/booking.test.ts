@@ -15,10 +15,12 @@ import {
 } from '@/lib/treasury-service';
 import { POST as postBookingSimulate } from '@/app/api/booking/simulate/route';
 import { POST as postBookingConfirm } from '@/app/api/booking/confirm/route';
-import { getDemoRole } from '@/lib/session';
+const cookiesGetMock = vi.fn(() => ({ value: 'SUB-PWK' }));
 
-vi.mock('@/lib/session', () => ({
-  getDemoRole: vi.fn(async () => 'SUB-PWK'),
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: cookiesGetMock,
+  }),
 }));
 
 function makeTempDbPath(): string {
@@ -34,7 +36,7 @@ describe('MIKE 2.0 fullboard booking simulation and confirmation', () => {
     tempDbPath = makeTempDbPath();
     process.env.MIKE_DB_PATH = tempDbPath;
     resetDbConnectionForTests();
-    vi.mocked(getDemoRole).mockResolvedValue('SUB-PWK');
+    cookiesGetMock.mockReturnValue({ value: 'SUB-PWK' });
   });
 
   afterEach(() => {
@@ -212,12 +214,12 @@ describe('MIKE 2.0 fullboard booking simulation and confirmation', () => {
   });
 
   it('POST /api/booking/confirm returns 403 when demo role cookie is KEU-SATKER', async () => {
-    vi.mocked(getDemoRole).mockResolvedValue('KEU-SATKER');
+    cookiesGetMock.mockReturnValue({ value: 'KEU-SATKER' });
 
     const res = await postBookingConfirm(
       new Request('http://localhost/api/booking/confirm', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-demo-role': 'SUB-PWK' },
         body: JSON.stringify({
           clientRequestId: '44444444-4444-4444-8444-444444444444',
           participants: 25,
