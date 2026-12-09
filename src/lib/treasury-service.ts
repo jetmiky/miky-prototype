@@ -28,7 +28,8 @@ const MONTH_LABELS = [
   'Des',
 ] as const;
 
-const DEMO_CURRENT_MONTH = 12;
+// Demo date is 10 Desember 2026: completed cumulative RPD target is Jan–Nov (months 1..11 = Rp112jt)
+const DEMO_CURRENT_MONTH = 11;
 
 export interface BudgetAccountView {
   code: string;
@@ -111,6 +112,15 @@ export class InsufficientBalanceError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'InsufficientBalanceError';
+  }
+}
+
+export class IdempotencyConflictError extends Error {
+  readonly statusCode = 409;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'IdempotencyConflictError';
   }
 }
 
@@ -317,6 +327,11 @@ export function confirmFullboardBooking(input: {
     const account = getFullboardAccountOrThrow();
 
     if (existing) {
+      if (existing.participants !== participants || existing.days !== days) {
+        throw new IdempotencyConflictError(
+          'clientRequestId sudah digunakan untuk permintaan Booking dengan parameter berbeda.',
+        );
+      }
       return {
         idempotent: true,
         tagihan: toTagihanRecord(existing),
@@ -789,13 +804,20 @@ export interface TagihanSearchResult {
 
 /**
  * Searches stored Tagihan read-only: exact match on tagihan_no or st_no,
- * and case-insensitive exact match on pic_name.
+ * and case-insensitive partial LIKE match on pic_name.
  */
 export function searchTagihan(rawQuery: string): TagihanSearchResult {
   const query = rawQuery.trim();
   if (!query) {
     return { query: '', matches: [] };
   }
+
+  const escapedForLike = query
+    .toLowerCase()
+    .replaceAll('!', '!!')
+    .replaceAll('%', '!%')
+    .replaceAll('_', '!_');
+  const picPattern = `%${escapedForLike}%`;
 
   const db = getDb();
   const rows = db
@@ -805,7 +827,7 @@ export function searchTagihan(rawQuery: string): TagihanSearchResult {
       or(
         eq(tagihan.tagihanNo, query),
         eq(tagihan.stNo, query),
-        sql`lower(${tagihan.picName}) = lower(${query})`,
+        sql`lower(${tagihan.picName}) LIKE ${picPattern} ESCAPE '!'`,
       ),
     )
     .orderBy(asc(tagihan.tagihanNo))

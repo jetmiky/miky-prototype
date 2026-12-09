@@ -5,6 +5,7 @@ import {
   assertPositiveInteger,
   assertValidUuid,
   BookingValidationError,
+  IdempotencyConflictError,
   InsufficientBalanceError,
   RoleForbiddenError,
 } from './treasury-service';
@@ -104,7 +105,8 @@ export function handleBookingApiError(error: unknown): NextResponse {
     error instanceof BookingValidationError ||
     error instanceof RevisionValidationError ||
     error instanceof RoleForbiddenError ||
-    error instanceof InsufficientBalanceError
+    error instanceof InsufficientBalanceError ||
+    error instanceof IdempotencyConflictError
   ) {
     return NextResponse.json(
       { error: error.message },
