@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageSquareText, PanelRight, Sparkles, X } from 'lucide-react';
+import { MessageSquareText, PanelRight, X } from 'lucide-react';
 
 import { CopilotSessionBridge } from '@/components/copilot/CopilotSessionBridge';
 import type { DemoRole } from '@/lib/roles';
@@ -41,9 +41,13 @@ export function CopilotDrawerShell({
         onClick={onOpen}
         aria-label="Buka MIKE Copilot"
         aria-expanded="false"
-        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition-all hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+        className="press fixed bottom-6 right-6 z-40 inline-flex origin-bottom-right animate-pop-in items-center gap-2 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-white shadow-float hover:bg-ink/90"
       >
-        <MessageSquareText className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+        <MessageSquareText
+          className="h-4 w-4 text-white/70"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         <span>MIKE Copilot</span>
       </button>
     );
@@ -53,20 +57,23 @@ export function CopilotDrawerShell({
     <aside
       aria-label="Panel MIKE Copilot"
       className={cn(
-        'flex flex-col border-l border-slate-200 bg-white shadow-xl',
+        'flex origin-right animate-drawer-in flex-col border-l border-line bg-surface',
         isSplitMode
-          ? 'fixed inset-y-0 right-0 z-40 w-full max-w-md lg:sticky lg:top-[65px] lg:z-20 lg:h-[calc(100vh-65px)] lg:max-w-none lg:shadow-none'
-          : 'fixed inset-y-0 right-0 z-40 w-full max-w-md',
+          ? 'fixed inset-y-0 right-0 z-40 w-full max-w-md shadow-float lg:sticky lg:top-[61px] lg:z-20 lg:h-[calc(100vh-61px)] lg:max-w-none lg:shadow-none'
+          : 'fixed inset-y-0 right-0 z-40 w-full max-w-md shadow-float',
       )}
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+      <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 items-center justify-center rounded-control bg-well text-xs font-semibold text-ink"
+          >
+            M
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">MIKE Copilot</h2>
-            <p className="font-mono text-[11px] text-slate-500">Sesi {role}</p>
+            <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink">MIKE Copilot</h2>
+            <p className="font-mono text-[11px] text-ink-3">Sesi {role}</p>
           </div>
         </div>
 
@@ -77,22 +84,22 @@ export function CopilotDrawerShell({
             aria-pressed={isSplitMode}
             title="Alihkan mode Split layar"
             className={cn(
-              'inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+              'press inline-flex items-center gap-1 rounded-control border px-2.5 py-1 text-xs font-medium',
               isSplitMode
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+                ? 'border-line-strong bg-well text-ink'
+                : 'border-line bg-surface text-ink-2 hover:bg-well/60 hover:text-ink',
             )}
           >
-            <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <PanelRight className="h-3.5 w-3.5 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
             <span>{isSplitMode ? 'Mode Split' : 'Split'}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup panel chat"
-            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            className="press rounded-control p-1.5 text-ink-3 hover:bg-well hover:text-ink"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>

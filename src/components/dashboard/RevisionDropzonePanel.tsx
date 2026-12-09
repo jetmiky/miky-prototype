@@ -155,22 +155,25 @@ export function RevisionDropzonePanel({
 
   return (
     <section aria-label="Dropzone Revisi PDF Keuangan">
-      <Card className="border-emerald-200">
+      <Card>
         <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-2">
+              <FileSpreadsheet className="h-4 w-4 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
               <CardTitle>Revisi PDF Anggaran (Khusus KEU-SATKER)</CardTitle>
-              <Badge variant="emerald">Fungsional Demo</Badge>
+              <Badge variant="emerald">
+                <span className="h-[5px] w-[5px] rounded-full bg-accent" aria-hidden="true" />
+                Fungsional Demo
+              </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-ink-2">
               Unggah PDF teks usulan pergeseran <span className="font-mono">524114 → 524111</span>.
               Preview tidak menulis ke DB.
             </p>
           </div>
           {approvedDocCode ? (
-            <Badge variant="emerald" className="gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <Badge variant="emerald" className="gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Disetujui: {approvedDocCode}
             </Badge>
           ) : null}
@@ -202,10 +205,10 @@ export function RevisionDropzonePanel({
             }}
             data-testid="revisi-pdf-dropzone"
             className={cn(
-              'flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors',
+              'flex cursor-pointer flex-col items-center justify-center rounded-card border border-dashed px-4 py-6 text-center transition-[transform,border-color,background-color] duration-150 ease-out-strong',
               isDragging
-                ? 'border-emerald-500 bg-emerald-50/70'
-                : 'border-slate-300 bg-slate-50/70 hover:border-emerald-400 hover:bg-emerald-50/40',
+                ? 'scale-[1.01] border-accent bg-accent-tint'
+                : 'border-line-strong bg-surface hover:border-ink-3 hover:bg-well/40',
             )}
           >
             <input
@@ -223,17 +226,26 @@ export function RevisionDropzonePanel({
               }}
             />
             {isImporting ? (
-              <div className="flex items-center gap-2 text-sm font-medium text-emerald-800">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Memeriksa PDF revisi secara deterministik...
+              <div className="flex flex-col items-center gap-2.5 text-xs font-medium text-ink">
+                <span>Memeriksa PDF revisi secara deterministik...</span>
+                <div className="h-[3px] w-48 overflow-hidden rounded-full bg-well">
+                  <div className="h-full w-3/4 origin-left animate-bar-reveal rounded-full bg-accent transition-[width] duration-300 ease-drawer" />
+                </div>
               </div>
             ) : (
               <>
-                <FileUp className="h-6 w-6 text-emerald-700" aria-hidden="true" />
-                <p className="mt-2 text-sm font-semibold text-slate-900">
+                <FileUp
+                  className={cn(
+                    'h-5 w-5 text-ink-3 transition-transform duration-150 ease-out-strong',
+                    isDragging && '-translate-y-0.5 text-accent',
+                  )}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <p className="mt-2 text-sm font-medium text-ink">
                   Tarik &amp; lepas PDF revisi di sini, atau klik untuk memilih berkas
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-ink-3">
                   Mendukung PDF teks demo Tahun Anggaran 2026 (bukan scan, maksimal 5 MB).
                 </p>
               </>
@@ -243,12 +255,12 @@ export function RevisionDropzonePanel({
           {importError ? (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
+              className="flex items-start gap-2.5 rounded-control border border-danger/25 bg-danger-tint px-3.5 py-2.5 text-xs text-danger"
             >
-              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" strokeWidth={1.75} aria-hidden="true" />
               <div>
                 <p className="font-semibold">PDF Ditolak Parser Lokal</p>
-                <p className="mt-0.5">{importError}</p>
+                <p className="mt-0.5 text-ink">{importError}</p>
               </div>
             </div>
           ) : null}
@@ -256,27 +268,34 @@ export function RevisionDropzonePanel({
           {preview ? (
             <div
               data-testid="revisi-matrix-card"
-              className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="animate-fade-up space-y-3 rounded-card border border-line bg-surface p-4 shadow-card"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-mono text-xs font-semibold text-slate-700">
+                  <p className="font-mono text-xs font-semibold text-ink">
                     {preview.requestCode} • TA {preview.fiscalYear} • {preview.sourceAccountCode} →{' '}
                     {preview.targetAccountCode}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-2">
                     Matriks Semula–Menjadi (hasil cek server SQLite terkini)
                   </p>
                 </div>
-                <Badge variant={preview.canApprove ? 'emerald' : 'amber'}>
-                  {preview.canApprove ? 'Lolos Validasi Saldo' : preview.status}
+                <Badge variant={preview.canApprove ? 'emerald' : 'danger'}>
+                  <span
+                    className={cn(
+                      'h-[5px] w-[5px] rounded-full',
+                      preview.canApprove ? 'bg-accent' : 'bg-danger',
+                    )}
+                    aria-hidden="true"
+                  />
+                  {preview.canApprove ? 'Valid' : 'Konflik'}
                 </Badge>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-control border border-line">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <tr className="border-b border-line bg-well/60 text-[11px] font-medium text-ink-2">
                       <th className="px-3 py-2">Akun</th>
                       <th className="px-3 py-2 text-right">Semula</th>
                       <th className="px-3 py-2 text-right">Menjadi</th>
@@ -284,36 +303,36 @@ export function RevisionDropzonePanel({
                       <th className="px-3 py-2 text-right">Proyeksi Sisa Efektif</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line/60">
                     {[preview.sourceRow, preview.targetRow].map((row) => {
                       const obligations = row.realisasi + row.outstanding + row.blocked;
                       const isNegative = row.projectedSisaPaguEfektif < 0;
                       return (
-                        <tr key={row.code}>
+                        <tr key={row.code} className="transition-colors duration-150 hover:bg-well/40">
                           <td className="px-3 py-2.5">
-                            <span className="font-mono font-semibold text-slate-900">
+                            <span className="font-mono font-semibold text-ink">
                               {row.code}
                             </span>{' '}
-                            <span className="text-[11px] text-slate-500">({row.roleInShift})</span>
-                            <div className="text-[11px] text-slate-500">{row.name}</div>
+                            <span className="text-[11px] text-ink-3">({row.roleInShift})</span>
+                            <div className="text-[11px] text-ink-2">{row.name}</div>
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-700">
+                          <td className="px-3 py-2.5 text-right font-sans tabular-nums text-ink-2">
                             {formatRupiah(row.semula)}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-slate-900">
+                          <td className="px-3 py-2.5 text-right font-sans font-medium tabular-nums text-ink">
                             {formatRupiah(row.menjadi)}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-600">
+                          <td className="px-3 py-2.5 text-right font-sans tabular-nums text-ink-2">
                             {formatRupiah(obligations)}
                           </td>
                           <td
                             className={cn(
-                              'px-3 py-2.5 text-right font-mono font-bold tabular-nums',
-                              isNegative ? 'text-red-700' : 'text-emerald-700',
+                              'px-3 py-2.5 text-right font-sans font-semibold tabular-nums',
+                              isNegative ? 'text-danger' : 'text-accent',
                             )}
                           >
                             <div>{formatRupiah(row.projectedSisaPaguEfektif)}</div>
-                            <div className="text-[10px] font-normal">
+                            <div className="text-[10px] font-normal text-ink-3">
                               ({formatCompactRupiah(row.projectedSisaPaguEfektif)})
                             </div>
                           </td>
@@ -322,15 +341,17 @@ export function RevisionDropzonePanel({
                     })}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-slate-200 bg-slate-50 font-semibold text-slate-900">
-                      <td className="px-3 py-2">TOTAL PERGESERAN (NETRAL)</td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums">
+                    <tr className="border-t border-line bg-well/60 font-semibold text-ink">
+                      <td className="px-3 py-2 text-[11px] font-medium text-ink-2">
+                        Total Pergeseran (Netral)
+                      </td>
+                      <td className="px-3 py-2 text-right font-sans tabular-nums">
                         {formatRupiah(preview.totalSemula)}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums">
+                      <td className="px-3 py-2 text-right font-sans tabular-nums">
                         {formatRupiah(preview.totalMenjadi)}
                       </td>
-                      <td colSpan={2} className="px-3 py-2 text-right text-[11px] text-slate-500">
+                      <td colSpan={2} className="px-3 py-2 text-right text-[11px] font-normal text-ink-3">
                         Selisih Rp0
                       </td>
                     </tr>
@@ -338,11 +359,12 @@ export function RevisionDropzonePanel({
                 </table>
               </div>
 
-              <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+              <div className="flex items-start gap-2 rounded-control border border-line bg-well/50 px-3 py-2 text-xs text-ink-2">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 <div>
-                  <span className="font-semibold">Catatan RPD (Tampil Saja):</span> {preview.rpdNote}{' '}
-                  <span className="text-slate-500">
+                  <span className="font-semibold text-ink">Catatan RPD (Tampil Saja):</span>{' '}
+                  {preview.rpdNote}{' '}
+                  <span className="text-ink-3">
                     — tidak disimpan ke DB, tidak dikirim ke LLM, dan tidak mengubah grafik RPD.
                   </span>
                 </div>
@@ -352,15 +374,16 @@ export function RevisionDropzonePanel({
                 <div
                   role="alert"
                   data-testid="revisi-conflict-alert"
-                  className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+                  className="flex items-start gap-2.5 rounded-control border border-danger/25 bg-danger-tint px-3.5 py-2.5 text-xs text-ink"
                 >
                   <AlertTriangle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-danger"
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-semibold">Persetujuan Diblokir oleh Cek Server</p>
-                    <p className="mt-0.5">{preview.conflictReason}</p>
+                    <p className="font-semibold text-danger">Persetujuan Diblokir oleh Cek Server</p>
+                    <p className="mt-0.5 text-ink-2">{preview.conflictReason}</p>
                   </div>
                 </div>
               ) : null}
@@ -373,7 +396,7 @@ export function RevisionDropzonePanel({
                     onClick={() => {
                       void handleApprove();
                     }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="press inline-flex items-center gap-2 rounded-control bg-ink px-4 py-2 text-xs font-semibold text-white shadow-card hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isApproving ? (
                       <>
@@ -382,7 +405,7 @@ export function RevisionDropzonePanel({
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-white/80" strokeWidth={1.75} aria-hidden="true" />
                         Setujui
                       </>
                     )}

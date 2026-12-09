@@ -2,7 +2,7 @@
 
 import { useCopilotAction, useCopilotChatInternal, useCopilotReadable } from '@copilotkit/react-core';
 import { CopilotChat } from '@copilotkit/react-ui';
-import { Send } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useMemo } from 'react';
 
 import {
@@ -114,30 +114,30 @@ export function CopilotSessionBridge({
     render: () => {
       if (role !== 'KEU-SATKER' || !revisionPreview) {
         return (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+          <div className="rounded-control border border-line bg-well/60 p-3 text-xs text-ink-2">
             Unggah PDF revisi di dropzone dashboard KEU-SATKER untuk melihat hasil cek server.
           </div>
         );
       }
       return (
-        <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-sm">
-          <p className="font-mono font-semibold text-slate-900">
+        <div className="rounded-card border border-line bg-surface p-3 text-xs shadow-card">
+          <p className="font-mono font-semibold text-ink">
             {revisionPreview.requestCode} • {revisionPreview.status}
           </p>
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-ink-2 tabular-nums">
             524114: {formatRupiah(revisionPreview.sourceRow.semula)} →{' '}
             {formatRupiah(revisionPreview.sourceRow.menjadi)} (Proyeksi sisa:{' '}
             {formatRupiah(revisionPreview.sourceRow.projectedSisaPaguEfektif)})
           </p>
-          <p className="text-slate-600">
+          <p className="text-ink-2 tabular-nums">
             524111: {formatRupiah(revisionPreview.targetRow.semula)} →{' '}
             {formatRupiah(revisionPreview.targetRow.menjadi)} (Proyeksi sisa:{' '}
             {formatRupiah(revisionPreview.targetRow.projectedSisaPaguEfektif)})
           </p>
           {revisionPreview.conflictReason ? (
-            <p className="mt-1.5 font-medium text-amber-800">{revisionPreview.conflictReason}</p>
+            <p className="mt-1.5 font-medium text-danger">{revisionPreview.conflictReason}</p>
           ) : (
-            <p className="mt-1.5 font-medium text-emerald-700">
+            <p className="mt-1.5 font-medium text-accent">
               Valid — silakan klik Setujui pada kartu matriks di dashboard.
             </p>
           )}
@@ -199,10 +199,8 @@ export function CopilotSessionBridge({
 
   return (
     <div className="mike-copilot-theme flex min-h-0 flex-1 flex-col">
-      <div className="border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-          Quick Prompt ({role})
-        </p>
+      <div className="border-b border-line bg-well/60 px-3.5 py-2.5">
+        <p className="text-[11px] font-medium text-ink-3">Quick Prompt ({role})</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {prompts.map((prompt) => (
             <button
@@ -213,9 +211,13 @@ export function CopilotSessionBridge({
                 void handleQuickPrompt(prompt);
               }}
               data-testid="quick-prompt-chip"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-left text-xs font-medium text-emerald-900 shadow-sm transition-colors hover:border-emerald-400 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="press inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 text-left text-xs font-medium text-ink-2 hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Send className="h-3 w-3 shrink-0 text-emerald-700" aria-hidden="true" />
+              <ArrowUpRight
+                className="h-3 w-3 shrink-0 text-ink-3"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
               <span>{prompt}</span>
             </button>
           ))}

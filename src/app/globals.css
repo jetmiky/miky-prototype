@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #F6F6F4;
+  --surface: #FFFFFF;
+  --well: #EFEEEB;
+  --ink: #0F1B2D;
+  --ink-2: #5A5F66;
+  --ink-3: #8A8D93;
+  --line: #E4E3DF;
+  --line-strong: #D3D2CD;
+  --accent: #0F6B4F;
+  --accent-hover: #0B5540;
+  --accent-tint: #E6F1EC;
+  --warn: #B7791F;
+  --warn-tint: #FBF3E2;
+  --danger: #B42318;
+  --danger-tint: #FBEAE8;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-card: 0 1px 2px rgb(15 27 45 / 0.04);
+  --shadow-float: 0 0 0 1px rgb(15 27 45 / 0.06), 0 1px 2px rgb(15 27 45 / 0.08), 0 16px 32px -16px rgb(15 27 45 / 0.22);
+}
+
 @layer base {
   html {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -10,7 +33,12 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-bg text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink-3);
+    outline-offset: 2px;
   }
 }
 
@@ -18,18 +46,58 @@
   font-variant-numeric: tabular-nums;
 }
 
+.press {
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.press:active {
+  transform: scale(0.97);
+}
+
+.press:disabled:active {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift-hover {
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms ease;
+  }
+
+  .lift-hover:hover {
+    transform: translateY(-1px);
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 1px rgb(15 27 45 / 0.04), 0 4px 12px -6px rgb(15 27 45 / 0.12);
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--well) 25%, #F7F7F5 50%, var(--well) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
 .mike-copilot-theme {
-  --copilot-kit-primary-color: #047857;
-  --copilot-kit-contrast-color: #ffffff;
-  --copilot-kit-background-color: #ffffff;
-  --copilot-kit-input-background-color: #f8fafc;
-  --copilot-kit-secondary-color: #f1f5f9;
-  --copilot-kit-secondary-contrast-color: #0f172a;
-  --copilot-kit-separator-color: #e2e8f0;
-  --copilot-kit-muted-color: #64748b;
+  font-family: inherit;
+  --copilot-kit-primary-color: #0F1B2D;
+  --copilot-kit-contrast-color: #FFFFFF;
+  --copilot-kit-background-color: #FFFFFF;
+  --copilot-kit-input-background-color: #F6F6F4;
+  --copilot-kit-secondary-color: #EFEEEB;
+  --copilot-kit-secondary-contrast-color: #0F1B2D;
+  --copilot-kit-separator-color: #E4E3DF;
+  --copilot-kit-muted-color: #8A8D93;
 }
 
 .mike-copilot-theme .copilotKitChat {
   height: 100%;
   min-height: 0;
+  font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
