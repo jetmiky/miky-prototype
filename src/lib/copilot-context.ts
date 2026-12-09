@@ -1,12 +1,15 @@
 import type { DemoRole } from './roles';
-import type { BudgetAccountView } from './treasury-service';
+import type { BudgetAccountView, RevisionPreviewResult } from './treasury-service';
 
 export const ROLE_PROMPTS: Record<DemoRole, ReadonlyArray<string>> = {
   'SUB-PWK': [
     'Rapat paket fullboard 25 orang 2 hari di Jakarta.',
     'setujui revisi POK',
   ],
-  'KEU-SATKER': ['Periksa ringkasan sisa pagu akun 524114 dan 524111.'],
+  'KEU-SATKER': [
+    'Periksa ringkasan sisa pagu akun 524114 dan 524111.',
+    'Jelaskan hasil cek usulan revisi PDF saat ini.',
+  ],
 };
 
 export const ROLE_CHAT_LABELS: Record<
@@ -20,8 +23,8 @@ export const ROLE_CHAT_LABELS: Record<
   },
   'KEU-SATKER': {
     initial:
-      'Halo Keuangan Satker (KEU-SATKER)! Anda dapat memeriksa ringkasan saldo pagu dan ketersediaan anggaran satker demo.',
-    placeholder: 'Tanyakan ringkasan pagu Keuangan...',
+      'Halo Keuangan Satker (KEU-SATKER)! Unggah PDF revisi di dropzone dashboard untuk memeriksa matriks Semula–Menjadi atau tanyakan ringkasan saldo pagu.',
+    placeholder: 'Tanyakan ringkasan pagu atau hasil cek revisi...',
   },
 };
 
@@ -35,32 +38,49 @@ export interface SyntheticCopilotAccountSummary {
   sisaPaguEfektif: number;
 }
 
+export interface SyntheticRevisionPreviewSummary {
+  requestCode: string;
+  fiscalYear: number;
+  status: string;
+  canApprove: boolean;
+  conflictReason: string | null;
+  accounts: ReadonlyArray<{
+    code: string;
+    roleInShift: 'ASAL' | 'TUJUAN';
+    semula: number;
+    menjadi: number;
+    projectedSisaPaguEfektif: number;
+  }>;
+}
+
 export interface SyntheticCopilotSummary {
   role: DemoRole;
   fiscalYear: number;
   unitCode: string;
   allowedActions: ReadonlyArray<string>;
   accounts: ReadonlyArray<SyntheticCopilotAccountSummary>;
+  revisionPreview?: SyntheticRevisionPreviewSummary;
 }
 
 /**
  * Produces the minimal synthetic budget summary exposed to CopilotKit,
- * scoped strictly by role without raw DB rows or RPD notes.
+ * scoped strictly by role without raw DB rows, raw PDF text, or RPD notes.
  */
 export function buildSyntheticCopilotSummary(
   role: DemoRole,
   fiscalYear: number,
   unitCode: string,
   accounts: ReadonlyArray<BudgetAccountView>,
+  revisionPreview?: RevisionPreviewResult | null,
 ): SyntheticCopilotSummary {
-  return {
+  const summary: SyntheticCopilotSummary = {
     role,
     fiscalYear,
     unitCode,
     allowedActions:
       role === 'SUB-PWK'
         ? ['simulasi_booking_fullboard_524114']
-        : ['tinjau_ringkasan_pagu'],
+        : ['tinjau_pagu_dan_preview_revisi_524114_524111'],
     accounts: accounts.map((account) => ({
       code: account.code,
       name: account.name,
@@ -71,6 +91,25 @@ export function buildSyntheticCopilotSummary(
       sisaPaguEfektif: account.sisaPaguEfektif,
     })),
   };
+
+  if (role === 'KEU-SATKER' && revisionPreview) {
+    summary.revisionPreview = {
+      requestCode: revisionPreview.requestCode,
+      fiscalYear: revisionPreview.fiscalYear,
+      status: revisionPreview.status,
+      canApprove: revisionPreview.canApprove,
+      conflictReason: revisionPreview.conflictReason,
+      accounts: [revisionPreview.sourceRow, revisionPreview.targetRow].map((row) => ({
+        code: row.code,
+        roleInShift: row.roleInShift,
+        semula: row.semula,
+        menjadi: row.menjadi,
+        projectedSisaPaguEfektif: row.projectedSisaPaguEfektif,
+      })),
+    };
+  }
+
+  return summary;
 }
 
 /**
@@ -80,7 +119,7 @@ export function buildSystemInstructions(role: DemoRole): string {
   const roleAuthorityRule =
     role === 'SUB-PWK'
       ? '2. Wewenang SUB-PWK: Anda hanya dapat membantu simulasi Booking fullboard Jakarta pada akun 524114. Jika pengguna meminta menyetujui atau memproses revisi anggaran/POK (misalnya "setujui revisi POK"), TOLAK dengan tegas karena SUB-PWK tidak berwenang menyetujui revisi, dan arahkan pengguna ke Keuangan (KEU-SATKER).'
-      : '2. Wewenang KEU-SATKER: Anda berada pada sesi Keuangan Satker untuk meninjau pagu dan revisi anggaran. KEU-SATKER tidak berwenang mengajukan atau mengunci Booking Subbag.';
+      : '2. Wewenang KEU-SATKER: Anda berada pada sesi Keuangan Satker untuk meninjau pagu dan hasil cek server preview revisi PDF (524114 -> 524111). Anda hanya membaca hasil angka terstruktur yang tersedia; persetujuan revisi dilakukan langsung oleh pegawai melalui tombol Setujui pada kartu matriks di dashboard. KEU-SATKER tidak berwenang mengajukan Booking Subbag.';
 
   return [
     `Anda adalah MIKE Copilot, asisten Pra-SAKTI untuk satker demo (data demo fiktif). Sesi role aktif saat ini adalah ${role}.`,

@@ -118,6 +118,6 @@ describe('Role Guardrail & Cookie-Only Server Enforcement (#5)', () => {
 
     const keuSummary = buildSyntheticCopilotSummary('KEU-SATKER', dashboard.fiscalYear, dashboard.unitCode, dashboard.accounts);
     expect(keuSummary.role).toBe('KEU-SATKER');
-    expect(keuSummary.allowedActions).toEqual(['tinjau_ringkasan_pagu']);
+    expect(keuSummary.allowedActions).toEqual(['tinjau_pagu_dan_preview_revisi_524114_524111']);
   });
 });

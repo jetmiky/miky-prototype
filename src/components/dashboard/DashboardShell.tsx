@@ -6,13 +6,14 @@ import { toast } from 'sonner';
 
 import { isDemoRole } from '@/lib/roles';
 import type { DemoRole } from '@/lib/roles';
-import type { DashboardData } from '@/lib/treasury-service';
+import type { DashboardData, RevisionPreviewResult } from '@/lib/treasury-service';
 import { cn } from '@/lib/utils';
 
 import { BudgetTable } from './BudgetTable';
 import { CopilotDrawerShell } from './CopilotDrawerShell';
 import { DashboardHeader } from './DashboardHeader';
 import { KpiGrid } from './KpiGrid';
+import { RevisionDropzonePanel } from './RevisionDropzonePanel';
 import { RpdChart } from './RpdChart';
 
 interface DashboardShellProps {
@@ -41,6 +42,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSplitMode, setIsSplitMode] = useState(true);
   const [chatSessionKey, setChatSessionKey] = useState(0);
+  const [revisionPreview, setRevisionPreview] = useState<RevisionPreviewResult | null>(null);
 
   const refreshDashboard = useCallback(async () => {
     const dashRes = await fetch('/api/dashboard', { cache: 'no-store' });
@@ -73,6 +75,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
       }
 
       setRole(nextRole);
+      setRevisionPreview(null);
       await refreshDashboard();
 
       toast.success(`Role beralih ke ${nextRole}`, {
@@ -123,6 +126,14 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
 
             <KpiGrid kpiTotals={dashboard.kpiTotals} accountCount={dashboard.accounts.length} />
 
+            {role === 'KEU-SATKER' ? (
+              <RevisionDropzonePanel
+                preview={revisionPreview}
+                onPreviewChange={setRevisionPreview}
+                onRevisionApproved={refreshDashboard}
+              />
+            ) : null}
+
             <RpdChart rpdSeries={dashboard.rpdSeries} />
 
             <BudgetTable accounts={dashboard.accounts} kpiTotals={dashboard.kpiTotals} />
@@ -139,6 +150,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
             fiscalYear={dashboard.fiscalYear}
             unitCode={dashboard.unitCode}
             accounts={dashboard.accounts}
+            revisionPreview={role === 'KEU-SATKER' ? revisionPreview : null}
             isOpen={isChatOpen}
             isSplitMode={isSplitMode}
             onOpen={() => setIsChatOpen(true)}

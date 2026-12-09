@@ -4,7 +4,7 @@ import { MessageSquareText, PanelRight, Sparkles, X } from 'lucide-react';
 
 import { CopilotSessionBridge } from '@/components/copilot/CopilotSessionBridge';
 import type { DemoRole } from '@/lib/roles';
-import type { BudgetAccountView } from '@/lib/treasury-service';
+import type { BudgetAccountView, RevisionPreviewResult } from '@/lib/treasury-service';
 import { cn } from '@/lib/utils';
 
 interface CopilotDrawerShellProps {
@@ -12,6 +12,7 @@ interface CopilotDrawerShellProps {
   fiscalYear: number;
   unitCode: string;
   accounts: ReadonlyArray<BudgetAccountView>;
+  revisionPreview: RevisionPreviewResult | null;
   isOpen: boolean;
   isSplitMode: boolean;
   onOpen: () => void;
@@ -25,6 +26,7 @@ export function CopilotDrawerShell({
   fiscalYear,
   unitCode,
   accounts,
+  revisionPreview,
   isOpen,
   isSplitMode,
   onOpen,
@@ -100,6 +102,7 @@ export function CopilotDrawerShell({
         fiscalYear={fiscalYear}
         unitCode={unitCode}
         accounts={accounts}
+        revisionPreview={revisionPreview}
         onBookingConfirmed={onBookingConfirmed}
       />
     </aside>
