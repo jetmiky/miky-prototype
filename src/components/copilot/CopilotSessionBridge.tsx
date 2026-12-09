@@ -149,12 +149,12 @@ export function CopilotSessionBridge({
   useCopilotAction({
     name: 'trackTagihan',
     description:
-      'Melacak status Tagihan secara read-only berdasarkan nomor Tagihan persis, nomor ST persis, atau nama PIC lengkap (tanpa membedakan kapitalisasi). Tidak menulis ke DB atau memajukan tahap.',
+      'Melacak status Tagihan secara read-only berdasarkan nomor Tagihan persis, nomor ST persis, atau nama PIC (parsial atau lengkap tanpa membedakan kapitalisasi). Tidak menulis ke DB atau memajukan tahap.',
     parameters: [
       {
         name: 'query',
         type: 'string',
-        description: 'Nomor Tagihan, nomor ST, atau nama lengkap PIC yang dicari.',
+        description: 'Nomor Tagihan, nomor ST, atau nama PIC (parsial/lengkap) yang dicari.',
         required: true,
       },
     ],

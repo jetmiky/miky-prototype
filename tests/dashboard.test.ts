@@ -84,7 +84,8 @@ describe('MIKE 2.0 SQLite auto-seed and dashboard service', () => {
     expect(data.kpiTotals.outstanding).toBe(10_000_000);
     expect(data.kpiTotals.blocked).toBe(5_000_000);
     expect(data.kpiTotals.sisaPaguEfektif).toBe(115_000_000);
-    expect(data.kpiTotals.skorKonsistensiRpd).toBeCloseTo((20_000_000 / 150_000_000) * 100, 2);
+    // Cumulative RPD through November (months 1..11 = 112jt) -> 20jt / 112jt * 100 = 17.857...% (17,9%)
+    expect(data.kpiTotals.skorKonsistensiRpd).toBeCloseTo((20_000_000 / 112_000_000) * 100, 2);
   });
 
   it('aggregates 12-month RPD target and realisasi series accurately from fixture', () => {

@@ -193,6 +193,33 @@ describe('MIKE 2.0 fullboard booking simulation and confirmation', () => {
     expect(allTagihan).toHaveLength(4);
   });
 
+  it('POST /api/booking/confirm returns 409 Conflict when duplicate clientRequestId has different payload', async () => {
+    const clientRequestId = '22222222-2222-4222-8222-222222222223';
+
+    const firstRes = await postBookingConfirm(
+      new Request('http://localhost/api/booking/confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ clientRequestId, participants: 25, days: 2 }),
+      }),
+    );
+    expect(firstRes.status).toBe(201);
+
+    const conflictRes = await postBookingConfirm(
+      new Request('http://localhost/api/booking/confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ clientRequestId, participants: 10, days: 2 }),
+      }),
+    );
+    expect(conflictRes.status).toBe(409);
+
+    const db = getDb();
+    expect(db.select().from(tagihan).all()).toHaveLength(4);
+    const acc = db.select().from(budgetAccounts).where(eq(budgetAccounts.code, '524114')).get();
+    expect(acc?.blocked).toBe(52_500_000);
+  });
+
   it('POST /api/booking/confirm returns 409 when balance is insufficient and leaves DB unchanged', async () => {
     const res = await postBookingConfirm(
       new Request('http://localhost/api/booking/confirm', {

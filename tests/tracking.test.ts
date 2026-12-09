@@ -92,14 +92,16 @@ describe('Tagihan tracking read-only search and 5-stage stepper (#7)', () => {
     expect(getDashboardData()).toEqual(beforeDash);
   });
 
-  it('matches tagihan_no and st_no exact, pic_name exact case-insensitive, and rejects partial substrings', async () => {
+  it('matches tagihan_no and st_no exact, and pic_name via case-insensitive partial LIKE', async () => {
     // Exact tagihan_no
     const byTag = searchTagihan('TAG-2026-0001');
     expect(byTag.matches).toHaveLength(1);
     expect(byTag.matches[0]?.stage).toBe('VERIFIKASI_SPBY');
 
-    // Wrong case on tagihan_no does not match (exact match required)
+    // Wrong case or partial tagihan_no / st_no does not match (exact match required)
     expect(searchTagihan('tag-2026-0001').matches).toHaveLength(0);
+    expect(searchTagihan('TAG-2026').matches).toHaveLength(0);
+    expect(searchTagihan('ST-903').matches).toHaveLength(0);
 
     // Exact st_no
     const bySt = searchTagihan('ST-903/DEMO/2026');
@@ -107,24 +109,30 @@ describe('Tagihan tracking read-only search and 5-stage stepper (#7)', () => {
     expect(bySt.matches[0]?.tagihanNo).toBe('TAG-2026-0003');
     expect(bySt.matches[0]?.stage).toBe('SPM_SAKTI');
 
-    // Case-insensitive exact pic_name single match
-    const bySinglePic = searchTagihan('siti simulasi');
-    expect(bySinglePic.matches).toHaveLength(1);
-    expect(bySinglePic.matches[0]?.tagihanNo).toBe('TAG-2026-0003');
+    // Case-insensitive partial & full pic_name single match
+    const byPartialSinglePic = searchTagihan('siti');
+    expect(byPartialSinglePic.matches).toHaveLength(1);
+    expect(byPartialSinglePic.matches[0]?.tagihanNo).toBe('TAG-2026-0003');
+    expect(searchTagihan('siti simulasi').matches).toHaveLength(1);
 
-    // Case-insensitive exact pic_name multi-match (Budi Contoh -> 2 Tagihan for user selection)
-    const byMultiPic = searchTagihan('budi contoh');
-    expect(byMultiPic.matches.map((m) => m.tagihanNo)).toEqual([
+    // Case-insensitive partial & full pic_name multi-match (Budi / budi -> Budi Contoh rows)
+    const byPartialBudi = searchTagihan('Budi');
+    expect(byPartialBudi.matches.map((m) => m.tagihanNo)).toEqual([
       'TAG-2026-0001',
       'TAG-2026-0002',
     ]);
-    expect(byMultiPic.matches.map((m) => m.stage)).toEqual([
+    expect(searchTagihan('budi').matches.map((m) => m.tagihanNo)).toEqual([
+      'TAG-2026-0001',
+      'TAG-2026-0002',
+    ]);
+    expect(byPartialBudi.matches.map((m) => m.stage)).toEqual([
       'VERIFIKASI_SPBY',
       'PROSES_BENDAHARA',
     ]);
 
-    // Partial PIC name does not match
-    expect(searchTagihan('Budi').matches).toHaveLength(0);
+    // SQL wildcard characters in query are escaped and do not match all rows
+    expect(searchTagihan('%').matches).toHaveLength(0);
+    expect(searchTagihan('_').matches).toHaveLength(0);
 
     // HTTP 400 for empty query
     const emptyRes = await getTrackTagihan(new Request('http://localhost/api/tagihan/track?q='));
