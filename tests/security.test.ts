@@ -21,6 +21,15 @@ vi.mock('@copilotkit/runtime', () => ({
 }));
 
 import { POST as postCopilotkit } from '@/app/api/copilotkit/route';
+import { POST as postLogin } from '@/app/api/login/route';
+import { POST as postLogout } from '@/app/api/logout/route';
+import {
+  createSessionToken,
+  sanitizeNextPath,
+  SESSION_COOKIE_NAME,
+  verifyLoginCredentials,
+  verifySessionToken,
+} from '@/lib/auth-session';
 import { verifyBasicAuthHeader } from '@/lib/basic-auth';
 import {
   createRateLimiter,
@@ -48,19 +57,22 @@ function restoreEnv(name: string, original: string | undefined): void {
   }
 }
 
-describe('Basic Auth helper and Next.js middleware', () => {
+describe('Login session auth, Basic Auth fallback, and Next.js middleware', () => {
   const originalUser = process.env.BASIC_AUTH_USER;
   const originalPass = process.env.BASIC_AUTH_PASS;
+  const originalSessionSecret = process.env.SESSION_SECRET;
   const originalNodeEnv = process.env.NODE_ENV;
 
   beforeEach(() => {
     process.env.BASIC_AUTH_USER = 'demo-judge';
     process.env.BASIC_AUTH_PASS = 'secret-pass-2026';
+    delete process.env.SESSION_SECRET;
   });
 
   afterEach(() => {
     restoreEnv('BASIC_AUTH_USER', originalUser);
     restoreEnv('BASIC_AUTH_PASS', originalPass);
+    restoreEnv('SESSION_SECRET', originalSessionSecret);
     restoreEnv('NODE_ENV', originalNodeEnv);
   });
 
@@ -104,41 +116,194 @@ describe('Basic Auth helper and Next.js middleware', () => {
     ).toBe(true);
   });
 
-  it('returns 401 with WWW-Authenticate for unauthenticated GET /', async () => {
+  it('verifyLoginCredentials validates credentials and rejects blanks or mismatches', () => {
+    expect(verifyLoginCredentials('demo-judge', 'secret-pass-2026', 'demo-judge', 'secret-pass-2026')).toBe(
+      true,
+    );
+    expect(verifyLoginCredentials('demo-judge', 'wrong', 'demo-judge', 'secret-pass-2026')).toBe(
+      false,
+    );
+    expect(verifyLoginCredentials('wrong-user', 'secret-pass-2026', 'demo-judge', 'secret-pass-2026')).toBe(
+      false,
+    );
+    expect(verifyLoginCredentials('', 'secret-pass-2026', 'demo-judge', 'secret-pass-2026')).toBe(
+      false,
+    );
+    expect(verifyLoginCredentials('demo-judge', '', 'demo-judge', 'secret-pass-2026')).toBe(false);
+  });
+
+  it('creates and verifies HMAC session tokens without embedding raw passwords', async () => {
+    const fixedNow = 1_796_860_800_000;
+    const token = await createSessionToken('demo-judge', 'secret-pass-2026', fixedNow);
+
+    expect(token).toMatch(/^v1\.\d+\.[0-9a-f]{64}$/);
+    expect(token).not.toContain('secret-pass-2026');
+
+    expect(await verifySessionToken(token, 'demo-judge', 'secret-pass-2026', fixedNow + 1000)).toBe(
+      true,
+    );
+
+    const lastChar = token.endsWith('0') ? '1' : '0';
+    const tampered = `${token.slice(0, -1)}${lastChar}`;
+    expect(await verifySessionToken(tampered, 'demo-judge', 'secret-pass-2026', fixedNow + 1000)).toBe(
+      false,
+    );
+
+    // Reject expired tokens and raw passwords
+    expect(
+      await verifySessionToken(
+        token,
+        'demo-judge',
+        'secret-pass-2026',
+        fixedNow + 60 * 60 * 24 * 1000,
+      ),
+    ).toBe(false);
+    expect(
+      await verifySessionToken('secret-pass-2026', 'demo-judge', 'secret-pass-2026', fixedNow),
+    ).toBe(false);
+  });
+
+  it('sanitizeNextPath blocks external, protocol-relative, login, and api redirects', () => {
+    expect(sanitizeNextPath(undefined)).toBe('/');
+    expect(sanitizeNextPath('https://evil.com')).toBe('/');
+    expect(sanitizeNextPath('//evil.com/phish')).toBe('/');
+    expect(sanitizeNextPath('/login')).toBe('/');
+    expect(sanitizeNextPath('/api/login')).toBe('/');
+    expect(sanitizeNextPath('/konsep-mcp')).toBe('/konsep-mcp');
+    expect(sanitizeNextPath('/tagihan?tab=1')).toBe('/tagihan?tab=1');
+  });
+
+  it('POST /api/login sets HttpOnly+Secure+SameSite=Lax HMAC cookie on valid creds and 401 on wrong creds', async () => {
+    const badRes = await postLogin(
+      new Request('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'demo-judge', password: 'wrong' }),
+      }),
+    );
+    expect(badRes.status).toBe(401);
+    expect(badRes.headers.get('set-cookie')).toBeNull();
+
+    const goodRes = await postLogin(
+      new Request('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'demo-judge', password: 'secret-pass-2026' }),
+      }),
+    );
+    expect(goodRes.status).toBe(200);
+    expect(await goodRes.json()).toEqual({ ok: true });
+
+    const setCookie = goodRes.headers.get('set-cookie') ?? '';
+    expect(setCookie).toContain(`${SESSION_COOKIE_NAME}=`);
+    expect(setCookie).not.toContain('secret-pass-2026');
+    const lowerCookie = setCookie.toLowerCase();
+    expect(lowerCookie).toContain('httponly');
+    expect(lowerCookie).toContain('secure');
+    expect(lowerCookie).toContain('samesite=lax');
+  });
+
+  it('POST /api/login returns 503 when auth env vars are missing', async () => {
+    delete process.env.BASIC_AUTH_USER;
+    delete process.env.BASIC_AUTH_PASS;
+
+    const res = await postLogin(
+      new Request('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'demo-judge', password: 'secret-pass-2026' }),
+      }),
+    );
+    expect(res.status).toBe(503);
+  });
+
+  it('POST /api/logout clears session cookie', async () => {
+    const res = postLogout();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+
+    const setCookie = (res.headers.get('set-cookie') ?? '').toLowerCase();
+    expect(setCookie).toContain(`${SESSION_COOKIE_NAME}=`);
+    expect(setCookie).toContain('max-age=0');
+  });
+
+  it('redirects unauthenticated GET / to /login without WWW-Authenticate header', async () => {
     const req = new NextRequest('http://localhost:3000/');
-    const res = middleware(req);
+    const res = await middleware(req);
 
-    expect(res.status).toBe(401);
-    expect(res.headers.get('WWW-Authenticate')).toBe('Basic realm="MIKE Demo"');
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('http://localhost:3000/login');
+    expect(res.headers.get('WWW-Authenticate')).toBeNull();
   });
 
-  it('returns 401 for unauthenticated POST /api/copilotkit', async () => {
+  it('preserves next query param when redirecting unauthenticated subpage to /login', async () => {
+    const req = new NextRequest('http://localhost:3000/konsep-mcp');
+    const res = await middleware(req);
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('http://localhost:3000/login?next=%2Fkonsep-mcp');
+  });
+
+  it('returns 401 JSON without WWW-Authenticate for unauthenticated POST /api/copilotkit', async () => {
     const req = new NextRequest('http://localhost:3000/api/copilotkit', { method: 'POST' });
-    const res = middleware(req);
+    const res = await middleware(req);
 
     expect(res.status).toBe(401);
-    expect(res.headers.get('WWW-Authenticate')).toBe('Basic realm="MIKE Demo"');
+    expect(res.headers.get('WWW-Authenticate')).toBeNull();
+    expect(await res.json()).toEqual({ error: 'Authentication required' });
   });
 
-  it('returns 401 when Basic Auth password is wrong', async () => {
-    const req = new NextRequest('http://localhost:3000/', {
-      headers: {
-        authorization: encodeBasicAuth('demo-judge', 'wrong-password'),
-      },
+  it('allows unauthenticated access to /login and /api/login', async () => {
+    const loginPageRes = await middleware(new NextRequest('http://localhost:3000/login'));
+    expect(loginPageRes.status).toBe(200);
+    expect(loginPageRes.headers.get('x-middleware-next')).toBe('1');
+
+    const loginApiRes = await middleware(
+      new NextRequest('http://localhost:3000/api/login', { method: 'POST' }),
+    );
+    expect(loginApiRes.status).toBe(200);
+    expect(loginApiRes.headers.get('x-middleware-next')).toBe('1');
+  });
+
+  it('allows requests with valid HMAC session cookie and rejects tampered cookies', async () => {
+    const validToken = await createSessionToken('demo-judge', 'secret-pass-2026');
+
+    const authedPageReq = new NextRequest('http://localhost:3000/', {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${validToken}` },
     });
-    const res = middleware(req);
+    const authedPageRes = await middleware(authedPageReq);
+    expect(authedPageRes.headers.get('x-middleware-next')).toBe('1');
 
-    expect(res.status).toBe(401);
+    const authedApiReq = new NextRequest('http://localhost:3000/api/copilotkit', {
+      method: 'POST',
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${validToken}` },
+    });
+    const authedApiRes = await middleware(authedApiReq);
+    expect(authedApiRes.headers.get('x-middleware-next')).toBe('1');
+
+    const loginRedirectReq = new NextRequest('http://localhost:3000/login', {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${validToken}` },
+    });
+    const loginRedirectRes = await middleware(loginRedirectReq);
+    expect(loginRedirectRes.status).toBe(307);
+    expect(loginRedirectRes.headers.get('location')).toBe('http://localhost:3000/');
+
+    const tamperedReq = new NextRequest('http://localhost:3000/api/copilotkit', {
+      method: 'POST',
+      headers: { cookie: `${SESSION_COOKIE_NAME}=v1.9999999999.tampered` },
+    });
+    const tamperedRes = await middleware(tamperedReq);
+    expect(tamperedRes.status).toBe(401);
   });
 
-  it('allows request through when Basic Auth credentials match', async () => {
+  it('continues accepting valid Authorization: Basic header for CLI scripts', async () => {
     const req = new NextRequest('http://localhost:3000/api/copilotkit', {
       method: 'POST',
       headers: {
         authorization: encodeBasicAuth('demo-judge', 'secret-pass-2026'),
       },
     });
-    const res = middleware(req);
+    const res = await middleware(req);
 
     expect(res.status).not.toBe(401);
     expect(res.headers.get('x-middleware-next')).toBe('1');
@@ -149,7 +314,7 @@ describe('Basic Auth helper and Next.js middleware', () => {
     delete process.env.BASIC_AUTH_PASS;
 
     const req = new NextRequest('http://localhost:3000/');
-    const res = middleware(req);
+    const res = await middleware(req);
 
     expect(res.status).not.toBe(401);
     expect(res.headers.get('x-middleware-next')).toBe('1');
@@ -161,7 +326,7 @@ describe('Basic Auth helper and Next.js middleware', () => {
     (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
 
     const req = new NextRequest('http://localhost:3000/');
-    const res = middleware(req);
+    const res = await middleware(req);
 
     expect(res.status).toBe(503);
   });

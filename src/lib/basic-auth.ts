@@ -5,7 +5,7 @@ const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
  * Constant-time string comparison using Uint8Array XOR so Edge middleware
  * avoids Node-only crypto APIs and length-short-circuiting.
  */
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   const aBytes = textEncoder.encode(a);
   const bBytes = textEncoder.encode(b);
   const maxLen = Math.max(aBytes.length, bBytes.length);

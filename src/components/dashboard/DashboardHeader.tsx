@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { LogoutButton } from '@/components/auth/LogoutButton';
 import { Badge } from '@/components/ui/badge';
 import { APP_NAV_LINKS, PROTOTYPE_TOAST_TITLE } from '@/lib/prototype-data';
 import { DEMO_ROLES, getDemoRoleLabel } from '@/lib/roles';
@@ -168,6 +169,8 @@ export function DashboardHeader({
               Prototype
             </Badge>
           </button>
+
+          <LogoutButton />
         </div>
       </div>
     </header>
