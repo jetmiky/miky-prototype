@@ -4,5 +4,5 @@ import { defineConfig } from 'oxlint';
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
-  ignorePatterns: cloudflare.ignorePatterns,
+  ignorePatterns: [...cloudflare.ignorePatterns, '.next/**', 'data/**', 'fixtures/**'],
 });
