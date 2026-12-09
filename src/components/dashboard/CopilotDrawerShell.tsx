@@ -2,36 +2,35 @@
 
 import { MessageSquareText, PanelRight, Sparkles, X } from 'lucide-react';
 
+import { CopilotSessionBridge } from '@/components/copilot/CopilotSessionBridge';
 import type { DemoRole } from '@/lib/roles';
+import type { BudgetAccountView } from '@/lib/treasury-service';
 import { cn } from '@/lib/utils';
 
 interface CopilotDrawerShellProps {
   role: DemoRole;
+  fiscalYear: number;
+  unitCode: string;
+  accounts: ReadonlyArray<BudgetAccountView>;
   isOpen: boolean;
   isSplitMode: boolean;
   onOpen: () => void;
   onClose: () => void;
   onToggleSplitMode: () => void;
+  onBookingConfirmed: () => Promise<void> | void;
 }
-
-const ROLE_PROMPTS: Record<DemoRole, ReadonlyArray<string>> = {
-  'SUB-PWK': [
-    'Rapat paket fullboard 25 orang 2 hari di Jakarta.',
-    'Lacak tagihan TAG-2026-0001.',
-  ],
-  'KEU-SATKER': [
-    'Periksa usulan revisi 524114 ke 524111.',
-    'Lacak tagihan TAG-2026-0002.',
-  ],
-};
 
 export function CopilotDrawerShell({
   role,
+  fiscalYear,
+  unitCode,
+  accounts,
   isOpen,
   isSplitMode,
   onOpen,
   onClose,
   onToggleSplitMode,
+  onBookingConfirmed,
 }: CopilotDrawerShellProps) {
   if (!isOpen) {
     return (
@@ -48,8 +47,6 @@ export function CopilotDrawerShell({
     );
   }
 
-  const prompts = ROLE_PROMPTS[role];
-
   return (
     <aside
       aria-label="Panel MIKE Copilot"
@@ -60,7 +57,7 @@ export function CopilotDrawerShell({
           : 'fixed inset-y-0 right-0 z-40 w-full max-w-md',
       )}
     >
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -98,39 +95,13 @@ export function CopilotDrawerShell({
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-700">
-          <p className="font-semibold text-slate-900">
-            Shell Copilot siap untuk integrasi CopilotKit (#3)
-          </p>
-          <p className="mt-1 text-slate-600">
-            Role aktif saat ini <span className="font-mono font-semibold">{role}</span>. Simulasi
-            fullboard, kartu konfirmasi Booking, dan runtime agen aktif disiapkan pada tahap #3.
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Pratinjau Quick Prompt ({role})
-          </p>
-          <div className="mt-2 space-y-2">
-            {prompts.map((prompt) => (
-              <div
-                key={prompt}
-                className="rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs text-slate-600"
-              >
-                &ldquo;{prompt}&rdquo;
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-slate-200 bg-slate-50 p-3">
-        <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-400">
-          <span>Input copilot aktif setelah CopilotKit terpasang (#3)...</span>
-        </div>
-      </div>
+      <CopilotSessionBridge
+        role={role}
+        fiscalYear={fiscalYear}
+        unitCode={unitCode}
+        accounts={accounts}
+        onBookingConfirmed={onBookingConfirmed}
+      />
     </aside>
   );
 }

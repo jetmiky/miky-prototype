@@ -17,3 +17,19 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+.mike-copilot-theme {
+  --copilot-kit-primary-color: #047857;
+  --copilot-kit-contrast-color: #ffffff;
+  --copilot-kit-background-color: #ffffff;
+  --copilot-kit-input-background-color: #f8fafc;
+  --copilot-kit-secondary-color: #f1f5f9;
+  --copilot-kit-secondary-contrast-color: #0f172a;
+  --copilot-kit-separator-color: #e2e8f0;
+  --copilot-kit-muted-color: #64748b;
+}
+
+.mike-copilot-theme .copilotKitChat {
+  height: 100%;
+  min-height: 0;
+}
