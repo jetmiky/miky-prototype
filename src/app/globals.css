@@ -188,6 +188,24 @@
   margin-right: auto;
 }
 
+.mike-copilot-theme .copilotKitMessages footer .suggestions .suggestion {
+  border-radius: 7px;
+  border-color: var(--line);
+  background-color: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.mike-copilot-theme .copilotKitMessages footer .suggestions .suggestion:not(:disabled):hover {
+  border-color: var(--line-strong);
+  background-color: var(--well);
+  color: var(--ink);
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import {
   buildSyntheticCopilotSummary,
   buildSystemInstructions,
+  getRoleChatSuggestions,
   ROLE_CHAT_LABELS,
   ROLE_PROMPTS,
 } from '@/lib/copilot-context';
@@ -189,6 +190,10 @@ export function CopilotSessionBridge({
   });
 
   const prompts = ROLE_PROMPTS[role];
+  const chatSuggestions = useMemo(
+    () => getRoleChatSuggestions(role, revisionPreview),
+    [revisionPreview, role],
+  );
 
   async function handleQuickPrompt(prompt: string) {
     if (isLoading) {
@@ -234,7 +239,7 @@ export function CopilotSessionBridge({
         <CopilotChat
           className="h-full"
           instructions={buildSystemInstructions(role)}
-          suggestions={[]}
+          suggestions={chatSuggestions}
           markdownTagRenderers={COPILOT_MARKDOWN_TAG_RENDERERS}
           labels={{
             title: 'MIKE Copilot',
