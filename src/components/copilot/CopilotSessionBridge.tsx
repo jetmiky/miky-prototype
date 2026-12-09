@@ -16,6 +16,7 @@ import type { DemoRole } from '@/lib/roles';
 import type { BudgetAccountView, RevisionPreviewResult } from '@/lib/treasury-service';
 
 import { BookingConfirmationCard } from './BookingConfirmationCard';
+import { TagihanTrackingCard, parseTrackResult } from './TagihanTrackingCard';
 
 interface CopilotSessionBridgeProps {
   role: DemoRole;
@@ -141,6 +142,44 @@ export function CopilotSessionBridge({
             </p>
           )}
         </div>
+      );
+    },
+  });
+
+  useCopilotAction({
+    name: 'trackTagihan',
+    description:
+      'Melacak status Tagihan secara read-only berdasarkan nomor Tagihan persis, nomor ST persis, atau nama PIC lengkap (tanpa membedakan kapitalisasi). Tidak menulis ke DB atau memajukan tahap.',
+    parameters: [
+      {
+        name: 'query',
+        type: 'string',
+        description: 'Nomor Tagihan, nomor ST, atau nama lengkap PIC yang dicari.',
+        required: true,
+      },
+    ],
+    handler: async ({ query }) => {
+      const response = await fetch(`/api/tagihan/track?q=${encodeURIComponent(query)}`, {
+        cache: 'no-store',
+      });
+      const raw: unknown = await response.json();
+      if (!response.ok) {
+        const message =
+          typeof raw === 'object' && raw !== null && 'error' in raw && typeof raw.error === 'string'
+            ? raw.error
+            : 'Gagal melacak Tagihan.';
+        return { query, matches: [], error: message };
+      }
+      return raw;
+    },
+    render: ({ args, status, result }) => {
+      const safeResult: unknown = result;
+      return (
+        <TagihanTrackingCard
+          query={args.query}
+          status={status}
+          parsed={parseTrackResult(safeResult)}
+        />
       );
     },
   });
