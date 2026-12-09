@@ -91,7 +91,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
 
   return (
     <CopilotKit key={chatSessionKey} runtimeUrl="/api/copilotkit" showDevConsole={false}>
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-bg">
         <DashboardHeader
           demoDateLabel={dashboard.demoDateLabel}
           fiscalYear={dashboard.fiscalYear}
@@ -109,36 +109,47 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
             isChatOpen && isSplitMode && 'lg:grid lg:grid-cols-[minmax(0,1fr)_420px]',
           )}
         >
-          <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <main
+            key={role}
+            className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6"
+          >
+            <div className="animate-fade-up flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink sm:text-[22px]">
                   Ringkasan Pagu &amp; RPD Satker Demo
                 </h1>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-2">
                   Pemantauan ketersediaan pagu Pra-SAKTI dan konsistensi penarikan dana ({dashboard.unitCode}).
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs text-slate-600 shadow-sm">
+              <span className="font-mono text-xs text-ink-3">
                 KRO 4821.EBA.994 • SQLite Live Read
-              </div>
+              </span>
             </div>
 
-            <KpiGrid kpiTotals={dashboard.kpiTotals} accountCount={dashboard.accounts.length} />
+            <div className="animate-fade-up" style={{ animationDelay: '40ms' }}>
+              <KpiGrid kpiTotals={dashboard.kpiTotals} accountCount={dashboard.accounts.length} />
+            </div>
 
             {role === 'KEU-SATKER' ? (
-              <RevisionDropzonePanel
-                preview={revisionPreview}
-                onPreviewChange={setRevisionPreview}
-                onRevisionApproved={refreshDashboard}
-              />
+              <div className="animate-fade-up" style={{ animationDelay: '60ms' }}>
+                <RevisionDropzonePanel
+                  preview={revisionPreview}
+                  onPreviewChange={setRevisionPreview}
+                  onRevisionApproved={refreshDashboard}
+                />
+              </div>
             ) : null}
 
-            <RpdChart rpdSeries={dashboard.rpdSeries} />
+            <div className="animate-fade-up" style={{ animationDelay: '80ms' }}>
+              <RpdChart rpdSeries={dashboard.rpdSeries} />
+            </div>
 
-            <BudgetTable accounts={dashboard.accounts} kpiTotals={dashboard.kpiTotals} />
+            <div className="animate-fade-up" style={{ animationDelay: '120ms' }}>
+              <BudgetTable accounts={dashboard.accounts} kpiTotals={dashboard.kpiTotals} />
+            </div>
 
-            <footer className="border-t border-slate-200 pt-4 pb-8 text-xs text-slate-500">
+            <footer className="border-t border-line pt-4 pb-8 text-xs text-ink-3">
               <p>
                 Semua data demo fiktif. Proyek ini tidak berafiliasi dengan sistem resmi mana pun.
               </p>

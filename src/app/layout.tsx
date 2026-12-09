@@ -30,9 +30,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+      <body className="min-h-screen bg-bg font-sans text-ink antialiased">
         {children}
-        <Toaster position="bottom-left" richColors />
+        <Toaster
+          position="bottom-left"
+          toastOptions={{
+            classNames: {
+              toast: 'rounded-card border border-line bg-surface text-ink shadow-float text-sm',
+              description: 'text-ink-2',
+            },
+          }}
+        />
       </body>
     </html>
   );

@@ -248,10 +248,12 @@ export function BookingConfirmationCard({
 
   if (status === 'inProgress') {
     return (
-      <div className="my-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-        <div className="flex items-center gap-2 font-medium text-slate-700">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
-          <span>Menyiapkan simulasi Booking fullboard...</span>
+      <div className="my-2 space-y-2.5 rounded-card border border-line bg-surface p-4 text-xs text-ink-2 shadow-card">
+        <p className="font-medium text-ink-2">Menyiapkan simulasi Booking fullboard...</p>
+        <div className="space-y-1.5" aria-hidden="true">
+          <div className="skeleton-shimmer h-3 w-3/4 rounded bg-well" />
+          <div className="skeleton-shimmer h-3 w-1/2 rounded bg-well" />
+          <div className="skeleton-shimmer h-3 w-2/3 rounded bg-well" />
         </div>
       </div>
     );
@@ -259,12 +261,12 @@ export function BookingConfirmationCard({
 
   if (!hasValidNumbers) {
     return (
-      <div className="my-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+      <div className="my-2 rounded-card border border-warn/30 bg-warn-tint p-4 text-xs text-ink">
         <div className="flex items-start gap-2">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" strokeWidth={1.75} aria-hidden="true" />
           <div>
             <p className="font-semibold">Input simulasi tidak valid</p>
-            <p className="mt-1 text-amber-800">
+            <p className="mt-1 text-ink-2">
               Jumlah peserta dan jumlah hari harus berupa bilangan bulat positif.
             </p>
           </div>
@@ -275,10 +277,12 @@ export function BookingConfirmationCard({
 
   if (isLoadingSim || (!simulation && !simError)) {
     return (
-      <div className="my-2 rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm">
-        <div className="flex items-center gap-2 font-medium text-slate-700">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
-          <span>Menghitung dampak pagu di server SQLite...</span>
+      <div className="my-2 space-y-2.5 rounded-card border border-line bg-surface p-4 text-xs text-ink-2 shadow-card">
+        <p className="font-medium text-ink-2">Menghitung dampak pagu di server SQLite...</p>
+        <div className="space-y-1.5" aria-hidden="true">
+          <div className="skeleton-shimmer h-3 w-4/5 rounded bg-well" />
+          <div className="skeleton-shimmer h-3 w-2/3 rounded bg-well" />
+          <div className="skeleton-shimmer h-3 w-1/2 rounded bg-well" />
         </div>
       </div>
     );
@@ -286,12 +290,12 @@ export function BookingConfirmationCard({
 
   if (simError || !simulation) {
     return (
-      <div className="my-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
+      <div className="my-2 rounded-card border border-danger/30 bg-danger-tint p-4 text-xs text-danger">
         <div className="flex items-start gap-2">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" strokeWidth={1.75} aria-hidden="true" />
           <div>
             <p className="font-semibold">Simulasi gagal dimuat</p>
-            <p className="mt-1">{simError ?? 'Terjadi kesalahan saat membaca saldo akun 524114.'}</p>
+            <p className="mt-1 text-ink">{simError ?? 'Terjadi kesalahan saat membaca saldo akun 524114.'}</p>
           </div>
         </div>
       </div>
@@ -303,21 +307,22 @@ export function BookingConfirmationCard({
   return (
     <div
       data-testid="booking-confirmation-card"
-      className="my-2 overflow-hidden rounded-xl border border-slate-200 bg-white text-xs text-slate-800 shadow-sm"
+      className="my-2 animate-fade-up overflow-hidden rounded-card border border-line bg-surface text-xs text-ink shadow-card"
     >
-      <div className="flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
+      <div className="flex items-start justify-between gap-2 border-b border-line bg-well/60 px-3.5 py-2.5">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+            <span className="rounded-chip bg-ink px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
               {simulation.accountCode}
             </span>
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900">
+            <span className="inline-flex items-center gap-1.5 rounded-chip bg-warn-tint px-1.5 py-0.5 text-[10px] font-medium text-warn">
+              <span className="h-[5px] w-[5px] rounded-full bg-warn" aria-hidden="true" />
               {simulation.rateLabel}
             </span>
           </div>
-          <p className="mt-1 text-[11px] font-medium text-slate-600">{simulation.accountName}</p>
+          <p className="mt-1 text-[11px] font-medium text-ink-2">{simulation.accountName}</p>
         </div>
-        <span className="shrink-0 rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
+        <span className="shrink-0 rounded-chip border border-line bg-surface px-2 py-0.5 font-mono text-[10px] font-medium text-ink-2">
           TA {simulation.fiscalYear}
         </span>
       </div>
@@ -325,20 +330,20 @@ export function BookingConfirmationCard({
       <div className="space-y-3 p-3.5">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <p className="text-[11px] text-slate-500">Rincian Simulasi</p>
-            <p className="font-medium text-slate-900">
+            <p className="text-[11px] text-ink-3">Rincian Simulasi</p>
+            <p className="font-medium text-ink">
               {simulation.participants} orang × {simulation.days} hari
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-ink-2 tabular-nums">
               Tarif {formatRupiah(simulation.unitRate)} / orang / hari
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] text-slate-500">Nominal Booking</p>
-            <p className="tabular-nums text-base font-bold text-slate-900">
+            <p className="text-[11px] text-ink-3">Nominal Booking</p>
+            <p className="tabular-nums text-base font-semibold tracking-[-0.02em] text-ink">
               {formatCompactRupiah(simulation.amount)}
             </p>
-            <p className="tabular-nums font-mono text-[11px] text-slate-500">
+            <p className="tabular-nums text-[11px] text-ink-3">
               {formatRupiah(simulation.amount)}
             </p>
           </div>
@@ -346,62 +351,54 @@ export function BookingConfirmationCard({
 
         <div
           className={cn(
-            'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium',
+            'flex items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-[11px] font-medium',
             simulation.isSufficient
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-              : 'border-rose-200 bg-rose-50 text-rose-900',
+              ? 'border-accent/20 bg-accent-tint text-accent'
+              : 'border-danger/20 bg-danger-tint text-danger',
           )}
         >
           {simulation.isSufficient ? (
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-700" aria-hidden="true" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-danger" strokeWidth={1.75} aria-hidden="true" />
           )}
           <span>{simulation.reason}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+        <div className="grid grid-cols-2 gap-2.5 rounded-control border border-line bg-well/50 p-2.5">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-              Sisa Pagu Saat Ini
-            </p>
-            <p className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-slate-900">
+            <p className="text-[11px] font-medium text-ink-3">Sisa Pagu Saat Ini</p>
+            <p className="tabular-nums mt-0.5 text-xs font-semibold text-ink">
               {formatRupiah(simulation.currentSisaPaguEfektif)}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-              Proyeksi Sisa Pagu
-            </p>
+            <p className="text-[11px] font-medium text-ink-3">Proyeksi Sisa Pagu</p>
             <p
               className={cn(
-                'tabular-nums mt-0.5 font-mono text-xs font-semibold',
-                simulation.isSufficient ? 'text-emerald-700' : 'text-rose-700',
+                'tabular-nums mt-0.5 text-xs font-semibold',
+                simulation.isSufficient ? 'text-accent' : 'text-danger',
               )}
             >
               {formatRupiah(simulation.projectedSisaPaguEfektif)}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-              Blocked Saat Ini
-            </p>
-            <p className="tabular-nums mt-0.5 font-mono text-xs text-slate-700">
+            <p className="text-[11px] font-medium text-ink-3">Blocked Saat Ini</p>
+            <p className="tabular-nums mt-0.5 text-xs text-ink-2">
               {formatRupiah(simulation.currentBlocked)}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-              Proyeksi Blocked
-            </p>
-            <p className="tabular-nums mt-0.5 font-mono text-xs font-semibold text-slate-900">
+            <p className="text-[11px] font-medium text-ink-3">Proyeksi Blocked</p>
+            <p className="tabular-nums mt-0.5 text-xs font-semibold text-ink">
               {formatRupiah(simulation.projectedBlocked)}
             </p>
           </div>
         </div>
 
         {confirmError && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] font-medium text-rose-800">
+          <div className="rounded-control border border-danger/25 bg-danger-tint px-2.5 py-2 text-[11px] font-medium text-danger">
             {confirmError}
           </div>
         )}
@@ -409,22 +406,41 @@ export function BookingConfirmationCard({
         {confirmed ? (
           <div
             data-testid="booking-confirmed-banner"
-            className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-emerald-950"
+            className="animate-pop-in rounded-control border border-accent/25 bg-accent-tint p-3 text-ink"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-900">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
+                <svg
+                  className="h-4 w-4 text-accent"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.75" opacity="0.3" />
+                  <path
+                    d="M6.5 10.2l2.3 2.3 4.8-5"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      strokeDasharray: 24,
+                      strokeDashoffset: 24,
+                      animation: 'check-draw 320ms var(--ease-out) 80ms forwards',
+                    }}
+                  />
+                </svg>
                 <span>Booking Terkunci</span>
               </span>
               <span
                 data-testid="issued-tagihan-no"
-                className="rounded bg-emerald-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-white"
+                className="rounded-chip bg-accent px-2 py-0.5 font-mono text-[11px] font-semibold text-white"
               >
                 {confirmed.tagihan.tagihanNo}
               </span>
             </div>
-            <p className="mt-1.5 text-[11px] text-emerald-900">
-              Tahap: <span className="font-mono font-semibold">{confirmed.tagihan.stage}</span> •
+            <p className="mt-1.5 text-[11px] text-ink-2 tabular-nums">
+              Tahap: <span className="font-mono font-semibold text-ink">{confirmed.tagihan.stage}</span> •
               Blocked {formatRupiah(confirmed.account.blocked)} • Sisa{' '}
               {formatRupiah(confirmed.account.sisaPaguEfektif)}
             </p>
@@ -432,7 +448,7 @@ export function BookingConfirmationCard({
         ) : (
           <div className="space-y-2">
             {role !== 'SUB-PWK' && (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
+              <p className="rounded-control border border-warn/25 bg-warn-tint px-2.5 py-1.5 text-[11px] text-ink">
                 Role aktif <span className="font-mono font-semibold">{role}</span>. Hanya role{' '}
                 <span className="font-mono font-semibold">SUB-PWK</span> yang dapat mengunci pagu Booking.
               </p>
@@ -444,7 +460,7 @@ export function BookingConfirmationCard({
                   void handleConfirm();
                 }}
                 disabled={isSubmitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+                className="press inline-flex w-full items-center justify-center gap-2 rounded-control bg-ink px-3.5 py-2.5 text-xs font-semibold text-white shadow-card hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -453,7 +469,7 @@ export function BookingConfirmationCard({
                   </>
                 ) : (
                   <>
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Lock className="h-3.5 w-3.5 text-white/80" strokeWidth={1.75} aria-hidden="true" />
                     <span>Kunci Pagu &amp; Ajukan</span>
                   </>
                 )}
@@ -462,7 +478,7 @@ export function BookingConfirmationCard({
           </div>
         )}
 
-        <p className="text-[10px] leading-relaxed text-slate-500">
+        <p className="text-[10px] leading-relaxed text-ink-3">
           Reservasi internal Pra-SAKTI (bukan pengesahan SAKTI, SPBy, atau transfer).
         </p>
       </div>
