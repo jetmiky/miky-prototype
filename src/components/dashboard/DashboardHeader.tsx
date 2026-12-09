@@ -3,6 +3,7 @@
 import { CalendarDays, Landmark, ShieldAlert, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { DEMO_ROLES, getDemoRoleLabel } from '@/lib/roles';
 import type { DemoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -43,10 +44,10 @@ export function DashboardHeader({
                 <span className="text-base font-bold tracking-tight text-slate-900">
                   MIKE 2.0
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                <Badge variant="amber" className="px-2 text-[11px]">
                   <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                   Data Demo Sintetis • Pra-SAKTI
-                </span>
+                </Badge>
               </div>
               <p className="text-xs text-slate-500">
                 Unit Demo {unitCode} • Tahun Anggaran {fiscalYear}
@@ -66,9 +67,9 @@ export function DashboardHeader({
                 className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
               >
                 <span>{item.label}</span>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                <Badge className="rounded px-1.5 py-0 text-[10px] text-slate-500">
                   Prototype
-                </span>
+                </Badge>
               </button>
             ))}
           </nav>

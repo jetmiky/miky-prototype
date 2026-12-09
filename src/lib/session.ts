@@ -1,24 +1,7 @@
 import { cookies } from 'next/headers';
 
-import {
-  DEFAULT_DEMO_ROLE,
-  DEMO_ROLE_COOKIE,
-  DEMO_ROLE_COOKIE_OPTIONS,
-  DEMO_ROLES,
-  getDemoRoleLabel,
-  isDemoRole,
-} from './roles';
+import { DEFAULT_DEMO_ROLE, DEMO_ROLE_COOKIE, isDemoRole } from './roles';
 import type { DemoRole } from './roles';
-
-export {
-  DEFAULT_DEMO_ROLE,
-  DEMO_ROLE_COOKIE,
-  DEMO_ROLE_COOKIE_OPTIONS,
-  DEMO_ROLES,
-  getDemoRoleLabel,
-  isDemoRole,
-};
-export type { DemoRole };
 
 /**
  * Reads the active demo role from the HttpOnly cookie, falling back to SUB-PWK.

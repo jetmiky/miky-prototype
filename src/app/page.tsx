@@ -5,10 +5,8 @@ import { getDashboardData } from '@/lib/treasury-service';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [role, dashboardData] = await Promise.all([
-    getDemoRole(),
-    Promise.resolve(getDashboardData()),
-  ]);
+  const role = await getDemoRole();
+  const dashboardData = getDashboardData();
 
   return <DashboardShell initialData={dashboardData} initialRole={role} />;
 }

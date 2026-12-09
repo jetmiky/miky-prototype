@@ -120,13 +120,6 @@ export function getDb(): MikeDatabase {
 }
 
 /**
- * Returns the underlying better-sqlite3 instance for atomic transactions and queries.
- */
-export function getSqlite(): Database.Database {
-  return ensureContainer().sqlite;
-}
-
-/**
  * Closes any active SQLite connection so tests can swap MIKE_DB_PATH cleanly.
  */
 export function resetDbConnectionForTests(): void {

@@ -6,7 +6,8 @@ import { getDashboardData } from '@/lib/treasury-service';
 export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<NextResponse> {
-  const [role, dashboard] = await Promise.all([getDemoRole(), Promise.resolve(getDashboardData())]);
+  const role = await getDemoRole();
+  const dashboard = getDashboardData();
 
   return NextResponse.json(
     {

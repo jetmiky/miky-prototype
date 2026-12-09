@@ -3,9 +3,9 @@ import { NextResponse } from 'next/server';
 import {
   DEMO_ROLE_COOKIE,
   DEMO_ROLE_COOKIE_OPTIONS,
-  getDemoRole,
   isDemoRole,
-} from '@/lib/session';
+} from '@/lib/roles';
+import { getDemoRole } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 

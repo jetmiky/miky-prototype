@@ -39,7 +39,7 @@ export function formatCompactRupiah(amount: number): string {
 /**
  * Formats a percentage using Indonesian decimal comma notation (e.g. 13,3%).
  */
-export function formatPercentage(value: number, decimals = 1): string {
-  const formatted = value.toFixed(decimals).replace('.', ',');
+export function formatPercentage(value: number): string {
+  const formatted = value.toFixed(1).replace('.', ',');
   return `${formatted}%`;
 }

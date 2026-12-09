@@ -39,6 +39,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSplitMode, setIsSplitMode] = useState(false);
+  const [chatSessionKey, setChatSessionKey] = useState(0);
 
   async function handleRoleChange(nextRole: DemoRole) {
     if (nextRole === role || isSwitchingRole) {
@@ -74,6 +75,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
       toast.success(`Role beralih ke ${nextRole}`, {
         description: 'Simulasi identitas demo diperbarui.',
       });
+      setChatSessionKey((prev) => prev + 1);
     } catch {
       toast.error('Koneksi gagal saat mengganti role.');
     } finally {
@@ -129,6 +131,7 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
         </main>
 
         <CopilotDrawerShell
+          key={chatSessionKey}
           role={role}
           isOpen={isChatOpen}
           isSplitMode={isSplitMode}

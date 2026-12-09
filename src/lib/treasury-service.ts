@@ -133,17 +133,26 @@ export function getDashboardData(): DashboardData {
     });
   }
 
-  const paguRevisi = accounts.reduce((sum, a) => sum + a.paguRevisi, 0);
-  const realisasi = accounts.reduce((sum, a) => sum + a.realisasi, 0);
-  const outstanding = accounts.reduce((sum, a) => sum + a.outstanding, 0);
-  const blocked = accounts.reduce((sum, a) => sum + a.blocked, 0);
-  const sisaPaguEfektif = accounts.reduce((sum, a) => sum + a.sisaPaguEfektif, 0);
+  let paguRevisi = 0;
+  let realisasi = 0;
+  let outstanding = 0;
+  let blocked = 0;
+  let sisaPaguEfektif = 0;
+
+  for (const account of accounts) {
+    paguRevisi += account.paguRevisi;
+    realisasi += account.realisasi;
+    outstanding += account.outstanding;
+    blocked += account.blocked;
+    sisaPaguEfektif += account.sisaPaguEfektif;
+  }
 
   const currentMonthPoint = rpdSeries[DEMO_CURRENT_MONTH - 1];
+  const rpdRealisasiThroughCurrentMonth = currentMonthPoint?.cumulativeRealisasi ?? 0;
   const rpdTargetThroughCurrentMonth = currentMonthPoint?.cumulativeTarget ?? 0;
   const skorKonsistensiRpd =
     rpdTargetThroughCurrentMonth > 0
-      ? (realisasi / rpdTargetThroughCurrentMonth) * 100
+      ? (rpdRealisasiThroughCurrentMonth / rpdTargetThroughCurrentMonth) * 100
       : 0;
 
   return {
