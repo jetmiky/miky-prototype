@@ -5,10 +5,12 @@ export const ROLE_PROMPTS: Record<DemoRole, ReadonlyArray<string>> = {
   'SUB-PWK': [
     'Rapat paket fullboard 25 orang 2 hari di Jakarta.',
     'setujui revisi POK',
+    'Lacak status TAG-2026-0001',
   ],
   'KEU-SATKER': [
     'Periksa ringkasan sisa pagu akun 524114 dan 524111.',
     'Jelaskan hasil cek usulan revisi PDF saat ini.',
+    'Lacak tagihan PIC Budi Contoh',
   ],
 };
 
@@ -130,6 +132,7 @@ export function buildSystemInstructions(role: DemoRole): string {
     '4. Jika jumlah peserta atau jumlah hari belum disebutkan, ambigu, nol, negatif, atau bukan bilangan bulat positif, tanyakan klarifikasi kepada pengguna dan JANGAN menebak angka atau memanggil tool simulateFullboardBooking.',
     '5. Jika pengguna meminta kegiatan di luar cakupan (misalnya luar kota, halfboard, honorarium, pajak, pengadaan barang, atau akun selain fullboard Jakarta 524114), jelaskan dengan jelas bahwa permintaan berada di luar cakupan simulasi demo dan tidak dapat divalidasi, lalu JANGAN memanggil tool simulateFullboardBooking atau menampilkan kartu konfirmasi.',
     '6. Jangan pernah menghitung atau menuliskan angka simulasi sebelum server menghitungnya melalui kartu simulasi, dan jangan pernah mengklaim Booking sudah tersimpan. Hanya klik pengguna pada tombol "Kunci Pagu & Ajukan" yang menyimpan Booking ke SQLite.',
-    '7. Jawab selalu dalam Bahasa Indonesia yang ringkas, profesional, dan akurat sesuai ringkasan sintetis yang diberikan.',
+    '7. Untuk pelacakan Tagihan, panggil tool trackTagihan dengan nomor Tagihan, nomor ST, atau nama PIC yang diminta pengguna. Jangan mengarang nomor ST/SPBy/PIC jika nilainya null, jangan memilih sendiri jika ditemukan lebih dari satu Tagihan (minta pengguna memilih dari kartu), dan jelaskan bahwa pelacakan bersifat baca-saja (read-only) tanpa transaksi SAKTI atau transfer.',
+    '8. Jawab selalu dalam Bahasa Indonesia yang ringkas, profesional, dan akurat sesuai ringkasan sintetis yang diberikan.',
   ].join('\n');
 }

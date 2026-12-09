@@ -1,4 +1,4 @@
-import { asc, desc, eq, sql } from 'drizzle-orm';
+import { asc, desc, eq, or, sql } from 'drizzle-orm';
 
 import { getDb, getSqlite } from '@/db';
 import { budgetAccounts, revisionRequests, rpdMonthly, tagihan } from '@/db/schema';
@@ -768,5 +768,51 @@ export function getDashboardData(): DashboardData {
       skorKonsistensiRpd,
     },
     rpdSeries,
+  };
+}
+
+export const TAGIHAN_STAGE_STEPS: ReadonlyArray<{
+  key: TagihanStage;
+  label: string;
+}> = [
+  { key: 'BOOKING_SUBBAG', label: 'Booking Subbag' },
+  { key: 'VERIFIKASI_SPBY', label: 'Verifikasi SPBy' },
+  { key: 'PROSES_BENDAHARA', label: 'Proses Bendahara' },
+  { key: 'SPM_SAKTI', label: 'SPM SAKTI' },
+  { key: 'TRANSFER_PIC', label: 'Transfer PIC' },
+];
+
+export interface TagihanSearchResult {
+  query: string;
+  matches: Array<TagihanRecord>;
+}
+
+/**
+ * Searches stored Tagihan read-only: exact match on tagihan_no or st_no,
+ * and case-insensitive exact match on pic_name.
+ */
+export function searchTagihan(rawQuery: string): TagihanSearchResult {
+  const query = rawQuery.trim();
+  if (!query) {
+    return { query: '', matches: [] };
+  }
+
+  const db = getDb();
+  const rows = db
+    .select()
+    .from(tagihan)
+    .where(
+      or(
+        eq(tagihan.tagihanNo, query),
+        eq(tagihan.stNo, query),
+        sql`lower(${tagihan.picName}) = lower(${query})`,
+      ),
+    )
+    .orderBy(asc(tagihan.tagihanNo))
+    .all();
+
+  return {
+    query,
+    matches: rows.map(toTagihanRecord),
   };
 }
