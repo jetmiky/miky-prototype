@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Lock, ShieldAlert } from 'lucide-react';
 
-import { formatRupiah } from '@/lib/format';
+import { formatCompactRupiah, formatRupiah } from '@/lib/format';
 import type { DemoRole } from '@/lib/roles';
 import type {
   BudgetAccountView,
@@ -91,6 +91,7 @@ export function BookingConfirmationCard({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmSuccessPayload | null>(null);
+  const autoRespondedRef = useRef(false);
 
   const hasValidNumbers = isPositiveInteger(participants) && isPositiveInteger(days);
   const requestKey = hasValidNumbers ? `${participants}:${days}` : '';
@@ -146,6 +147,53 @@ export function BookingConfirmationCard({
   const simError = activeSimState?.error ?? null;
   const isLoadingSim = status !== 'inProgress' && hasValidNumbers && activeSimState === null;
 
+  useEffect(() => {
+    if (status !== 'executing' || !respond || autoRespondedRef.current || confirmed !== null) {
+      return;
+    }
+
+    if (!hasValidNumbers) {
+      autoRespondedRef.current = true;
+      respond({
+        status: 'blocked',
+        reason: 'Jumlah peserta dan jumlah hari harus berupa bilangan bulat positif.',
+      });
+      return;
+    }
+
+    if (simError) {
+      autoRespondedRef.current = true;
+      respond({
+        status: 'blocked',
+        reason: simError,
+      });
+      return;
+    }
+
+    if (!simulation) {
+      return;
+    }
+
+    if (role !== 'SUB-PWK') {
+      autoRespondedRef.current = true;
+      respond({
+        status: 'blocked',
+        reason: `Role aktif ${role} tidak berwenang mengunci pagu Booking (hanya SUB-PWK).`,
+      });
+      return;
+    }
+
+    if (!simulation.isSufficient) {
+      autoRespondedRef.current = true;
+      respond({
+        status: 'blocked',
+        reason: simulation.reason,
+        amount: simulation.amount,
+        currentSisaPaguEfektif: simulation.currentSisaPaguEfektif,
+      });
+    }
+  }, [confirmed, hasValidNumbers, respond, role, simError, simulation, status]);
+
   async function handleConfirm() {
     if (!simulation || !simulation.isSufficient || isSubmitting || confirmed || role !== 'SUB-PWK') {
       return;
@@ -179,7 +227,8 @@ export function BookingConfirmationCard({
       setConfirmed(raw);
       await onBookingConfirmed();
 
-      if (respond) {
+      if (respond && !autoRespondedRef.current) {
+        autoRespondedRef.current = true;
         respond({
           status: 'CONFIRMED',
           idempotent: raw.idempotent,
@@ -287,6 +336,9 @@ export function BookingConfirmationCard({
           <div className="text-right">
             <p className="text-[11px] text-slate-500">Nominal Booking</p>
             <p className="tabular-nums text-base font-bold text-slate-900">
+              {formatCompactRupiah(simulation.amount)}
+            </p>
+            <p className="tabular-nums font-mono text-[11px] text-slate-500">
               {formatRupiah(simulation.amount)}
             </p>
           </div>

@@ -72,18 +72,8 @@ export function DashboardShell({ initialData, initialRole }: DashboardShellProps
         return;
       }
 
-      const dashRes = await fetch('/api/dashboard', { cache: 'no-store' });
-      if (dashRes.ok) {
-        const raw: unknown = await dashRes.json();
-        if (isDashboardApiPayload(raw)) {
-          setDashboard(raw);
-          setRole(raw.role);
-        } else {
-          setRole(nextRole);
-        }
-      } else {
-        setRole(nextRole);
-      }
+      setRole(nextRole);
+      await refreshDashboard();
 
       toast.success(`Role beralih ke ${nextRole}`, {
         description: 'Simulasi identitas demo diperbarui.',

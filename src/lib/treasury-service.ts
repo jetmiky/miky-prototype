@@ -124,6 +124,29 @@ export interface FullboardSimulationResult {
   reason: string;
 }
 
+export type TagihanStage =
+  | 'BOOKING_SUBBAG'
+  | 'VERIFIKASI_SPBY'
+  | 'PROSES_BENDAHARA'
+  | 'SPM_SAKTI'
+  | 'TRANSFER_PIC';
+
+const TAGIHAN_STAGE_SET: ReadonlyArray<TagihanStage> = [
+  'BOOKING_SUBBAG',
+  'VERIFIKASI_SPBY',
+  'PROSES_BENDAHARA',
+  'SPM_SAKTI',
+  'TRANSFER_PIC',
+];
+
+function parseTagihanStage(stage: string): TagihanStage {
+  const matched = TAGIHAN_STAGE_SET.find((candidate) => candidate === stage);
+  if (!matched) {
+    throw new Error(`Tahap tagihan tidak dikenali: ${stage}`);
+  }
+  return matched;
+}
+
 export interface TagihanRecord {
   id: number;
   tagihanNo: string;
@@ -135,13 +158,20 @@ export interface TagihanRecord {
   days: number | null;
   unitRate: number | null;
   amount: number;
-  stage: string;
+  stage: TagihanStage;
   picName: string | null;
   stNo: string | null;
   ndNo: string | null;
   spbyNo: string | null;
   isDemoSeed: number;
   createdAt: string;
+}
+
+function toTagihanRecord(row: typeof tagihan.$inferSelect): TagihanRecord {
+  return {
+    ...row,
+    stage: parseTagihanStage(row.stage),
+  };
 }
 
 export interface ConfirmFullboardBookingResult {
@@ -281,7 +311,7 @@ export function confirmFullboardBooking(input: {
     if (existing) {
       return {
         idempotent: true,
-        tagihan: existing,
+        tagihan: toTagihanRecord(existing),
         account: toBudgetAccountView(account),
       };
     }
@@ -334,7 +364,7 @@ export function confirmFullboardBooking(input: {
 
     return {
       idempotent: false,
-      tagihan: inserted,
+      tagihan: toTagihanRecord(inserted),
       account: toBudgetAccountView(updatedAccount),
     };
   })();
