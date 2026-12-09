@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import {
   buildSyntheticCopilotSummary,
   buildSystemInstructions,
+  ROLE_CHAT_LABELS,
   ROLE_PROMPTS,
 } from '@/lib/copilot-context';
 import type { DemoRole } from '@/lib/roles';
@@ -119,14 +120,8 @@ export function CopilotSessionBridge({
           suggestions={[]}
           labels={{
             title: 'MIKE Copilot',
-            initial:
-              role === 'SUB-PWK'
-                ? 'Halo! Gunakan quick prompt di atas atau tulis rencana rapat paket fullboard di Jakarta untuk simulasi pagu akun 524114.'
-                : 'Halo Keuangan Satker (KEU-SATKER)! Anda dapat memeriksa ringkasan saldo pagu dan meninjau usulan revisi anggaran.',
-            placeholder:
-              role === 'SUB-PWK'
-                ? 'Ketik simulasi fullboard Jakarta...'
-                : 'Tanyakan ringkasan pagu Keuangan...',
+            initial: ROLE_CHAT_LABELS[role].initial,
+            placeholder: ROLE_CHAT_LABELS[role].placeholder,
           }}
         />
       </div>

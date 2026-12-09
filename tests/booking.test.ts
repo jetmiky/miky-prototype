@@ -15,8 +15,6 @@ import {
 } from '@/lib/treasury-service';
 import { POST as postBookingSimulate } from '@/app/api/booking/simulate/route';
 import { POST as postBookingConfirm } from '@/app/api/booking/confirm/route';
-import { DEMO_ROLE_COOKIE } from '@/lib/roles';
-
 const cookiesGetMock = vi.fn(() => ({ value: 'SUB-PWK' }));
 
 vi.mock('next/headers', () => ({
@@ -221,7 +219,7 @@ describe('MIKE 2.0 fullboard booking simulation and confirmation', () => {
     const res = await postBookingConfirm(
       new Request('http://localhost/api/booking/confirm', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-demo-role': DEMO_ROLE_COOKIE },
+        headers: { 'content-type': 'application/json', 'x-demo-role': 'SUB-PWK' },
         body: JSON.stringify({
           clientRequestId: '44444444-4444-4444-8444-444444444444',
           participants: 25,

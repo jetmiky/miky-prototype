@@ -9,6 +9,22 @@ export const ROLE_PROMPTS: Record<DemoRole, ReadonlyArray<string>> = {
   'KEU-SATKER': ['Periksa ringkasan sisa pagu akun 524114 dan 524111.'],
 };
 
+export const ROLE_CHAT_LABELS: Record<
+  DemoRole,
+  { initial: string; placeholder: string }
+> = {
+  'SUB-PWK': {
+    initial:
+      'Halo! Gunakan quick prompt di atas atau tulis rencana rapat paket fullboard di Jakarta untuk simulasi pagu akun 524114.',
+    placeholder: 'Ketik simulasi fullboard Jakarta...',
+  },
+  'KEU-SATKER': {
+    initial:
+      'Halo Keuangan Satker (KEU-SATKER)! Anda dapat memeriksa ringkasan saldo pagu dan ketersediaan anggaran satker demo.',
+    placeholder: 'Tanyakan ringkasan pagu Keuangan...',
+  },
+};
+
 export interface SyntheticCopilotAccountSummary {
   code: string;
   name: string;
@@ -44,7 +60,7 @@ export function buildSyntheticCopilotSummary(
     allowedActions:
       role === 'SUB-PWK'
         ? ['simulasi_booking_fullboard_524114']
-        : ['tinjau_pagu_dan_persetujuan_revisi'],
+        : ['tinjau_ringkasan_pagu'],
     accounts: accounts.map((account) => ({
       code: account.code,
       name: account.name,
