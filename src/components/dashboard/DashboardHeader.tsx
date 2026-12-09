@@ -1,9 +1,12 @@
 'use client';
 
 import { CalendarDays } from 'lucide-react';
+import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
+import { APP_NAV_LINKS, PROTOTYPE_TOAST_TITLE } from '@/lib/prototype-data';
 import { DEMO_ROLES, getDemoRoleLabel } from '@/lib/roles';
 import type { DemoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -16,12 +19,6 @@ interface DashboardHeaderProps {
   isSwitchingRole: boolean;
   onRoleChange: (nextRole: DemoRole) => void;
 }
-
-const UPCOMING_NAV_ITEMS = [
-  { label: 'Tagihan', issueHint: 'Tracking Tagihan tersedia melalui panel MIKE Copilot.' },
-  { label: 'Dokumen Revisi', issueHint: 'Halaman Dokumen Revisi bersifat Prototype.' },
-  { label: 'Integrasi MCP', issueHint: 'Halaman Konsep Integrasi MCP bersifat ilustratif.' },
-] as const;
 
 export function DashboardHeader({
   demoDateLabel,
@@ -73,26 +70,32 @@ export function DashboardHeader({
           </div>
 
           <nav aria-label="Navigasi utama" className="hidden items-center gap-1 pl-2 md:flex">
-            <span className="relative px-3 py-1.5 text-xs font-medium text-ink">
-              Dashboard
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-3 -bottom-[13px] h-[2px] bg-ink"
-              />
-            </span>
-            {UPCOMING_NAV_ITEMS.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() =>
-                  toast.info('Tersedia di versi berikutnya', { description: item.issueHint })
-                }
-                className="press inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-well/70 hover:text-ink"
-              >
-                <span>{item.label}</span>
-                <span className="text-[10px] font-normal text-ink-3">Prototype</span>
-              </button>
-            ))}
+            {APP_NAV_LINKS.map((item) => {
+              const isDashboard = item.href === '/';
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'press relative inline-flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-xs font-medium',
+                    isDashboard
+                      ? 'text-ink'
+                      : 'text-ink-2 hover:bg-well/70 hover:text-ink',
+                  )}
+                >
+                  <span>{item.label}</span>
+                  {item.isPrototype ? (
+                    <span className="text-[10px] font-normal text-ink-3">Prototype</span>
+                  ) : null}
+                  {isDashboard ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2.5 -bottom-[13px] h-[2px] bg-ink"
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
@@ -149,6 +152,22 @@ export function DashboardHeader({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              toast.info(PROTOTYPE_TOAST_TITLE, {
+                description: 'Role SUB-PRZ bersifat Prototype dan tidak mengubah sesi aktif.',
+              })
+            }
+            title="Role SUB-PRZ (Prototype)"
+            className="press inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-2 hover:border-line-strong hover:text-ink"
+          >
+            <span>SUB-PRZ</span>
+            <Badge className="px-1.5 py-0 font-sans text-[10px] font-normal text-ink-3">
+              Prototype
+            </Badge>
+          </button>
         </div>
       </div>
     </header>
