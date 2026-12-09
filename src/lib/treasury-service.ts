@@ -1,8 +1,9 @@
-import { asc, desc } from 'drizzle-orm';
+import { asc, desc, eq, sql } from 'drizzle-orm';
 
-import { getDb } from '@/db';
-import { budgetAccounts, rpdMonthly } from '@/db/schema';
+import { getDb, getSqlite } from '@/db';
+import { budgetAccounts, rpdMonthly, tagihan } from '@/db/schema';
 import { DEMO_DATE, DEMO_DATE_LABEL, DEMO_FISCAL_YEAR, DEMO_UNIT_CODE } from '@/db/seed';
+import type { DemoRole } from './roles';
 
 const MONTH_LABELS = [
   'Jan',
@@ -71,6 +72,274 @@ export function computeSisaPaguEfektif(account: {
   return account.paguRevisi - account.realisasi - account.outstanding - account.blocked;
 }
 
+export const FULLBOARD_JAKARTA_RATE = 950_000;
+export const FULLBOARD_ACCOUNT_CODE = '524114';
+export const FULLBOARD_RATE_LABEL = 'tarif simulasi (data demo)';
+export const FULLBOARD_ACTIVITY_NAME = 'Rapat Paket Fullboard Jakarta';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export class BookingValidationError extends Error {
+  readonly statusCode = 400;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'BookingValidationError';
+  }
+}
+
+export class RoleForbiddenError extends Error {
+  readonly statusCode = 403;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'RoleForbiddenError';
+  }
+}
+
+export class InsufficientBalanceError extends Error {
+  readonly statusCode = 409;
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'InsufficientBalanceError';
+  }
+}
+
+export interface FullboardSimulationResult {
+  accountCode: string;
+  accountName: string;
+  fiscalYear: number;
+  unitRate: number;
+  rateLabel: string;
+  participants: number;
+  days: number;
+  amount: number;
+  currentBlocked: number;
+  currentSisaPaguEfektif: number;
+  projectedBlocked: number;
+  projectedSisaPaguEfektif: number;
+  isSufficient: boolean;
+  validationStatus: 'VALID' | 'INSUFFICIENT_BALANCE';
+  reason: string;
+}
+
+export interface TagihanRecord {
+  id: number;
+  tagihanNo: string;
+  clientRequestId: string | null;
+  accountCode: string;
+  unitCode: string;
+  activityName: string;
+  participants: number | null;
+  days: number | null;
+  unitRate: number | null;
+  amount: number;
+  stage: string;
+  picName: string | null;
+  stNo: string | null;
+  ndNo: string | null;
+  spbyNo: string | null;
+  isDemoSeed: number;
+  createdAt: string;
+}
+
+export interface ConfirmFullboardBookingResult {
+  idempotent: boolean;
+  tagihan: TagihanRecord;
+  account: BudgetAccountView;
+}
+
+function toBudgetAccountView(row: typeof budgetAccounts.$inferSelect): BudgetAccountView {
+  return {
+    code: row.code,
+    name: row.name,
+    kro: row.kro,
+    unitCode: row.unitCode,
+    fiscalYear: row.fiscalYear,
+    paguRevisi: row.paguRevisi,
+    realisasi: row.realisasi,
+    outstanding: row.outstanding,
+    blocked: row.blocked,
+    sisaPaguEfektif: computeSisaPaguEfektif(row),
+  };
+}
+
+export function assertPositiveInteger(value: unknown, fieldLabel: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || value <= 0) {
+    throw new BookingValidationError(`${fieldLabel} harus berupa bilangan bulat positif.`);
+  }
+  return value;
+}
+
+export function assertValidUuid(value: unknown): string {
+  if (typeof value !== 'string' || !UUID_REGEX.test(value.trim())) {
+    throw new BookingValidationError('clientRequestId harus berupa UUID yang valid.');
+  }
+  return value.trim();
+}
+
+function getFullboardAccountOrThrow(): typeof budgetAccounts.$inferSelect {
+  const db = getDb();
+  const account = db
+    .select()
+    .from(budgetAccounts)
+    .where(eq(budgetAccounts.code, FULLBOARD_ACCOUNT_CODE))
+    .get();
+  if (!account) {
+    throw new Error(`Akun anggaran ${FULLBOARD_ACCOUNT_CODE} tidak ditemukan di SQLite.`);
+  }
+  return account;
+}
+
+function buildNextTagihanNo(fiscalYear: number): string {
+  const db = getDb();
+  const rows = db.select({ tagihanNo: tagihan.tagihanNo }).from(tagihan).all();
+  const prefix = `TAG-${fiscalYear}-`;
+  let maxSeq = rows.length;
+
+  for (const row of rows) {
+    if (row.tagihanNo.startsWith(prefix)) {
+      const suffix = Number.parseInt(row.tagihanNo.slice(prefix.length), 10);
+      if (Number.isInteger(suffix) && suffix > maxSeq) {
+        maxSeq = suffix;
+      }
+    }
+  }
+
+  return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
+}
+
+/**
+ * Simulates a Jakarta fullboard booking against account 524114 without mutating SQLite.
+ */
+export function simulateFullboardBooking(input: {
+  participants: unknown;
+  days: unknown;
+}): FullboardSimulationResult {
+  const participants = assertPositiveInteger(input.participants, 'Jumlah peserta');
+  const days = assertPositiveInteger(input.days, 'Jumlah hari');
+
+  const account = getFullboardAccountOrThrow();
+  const amount = participants * days * FULLBOARD_JAKARTA_RATE;
+  const currentBlocked = account.blocked;
+  const currentSisaPaguEfektif = computeSisaPaguEfektif(account);
+  const projectedBlocked = currentBlocked + amount;
+  const projectedSisaPaguEfektif = currentSisaPaguEfektif - amount;
+  const isSufficient = amount <= currentSisaPaguEfektif;
+
+  return {
+    accountCode: FULLBOARD_ACCOUNT_CODE,
+    accountName: account.name,
+    fiscalYear: account.fiscalYear,
+    unitRate: FULLBOARD_JAKARTA_RATE,
+    rateLabel: FULLBOARD_RATE_LABEL,
+    participants,
+    days,
+    amount,
+    currentBlocked,
+    currentSisaPaguEfektif,
+    projectedBlocked,
+    projectedSisaPaguEfektif,
+    isSufficient,
+    validationStatus: isSufficient ? 'VALID' : 'INSUFFICIENT_BALANCE',
+    reason: isSufficient
+      ? `Sisa pagu efektif akun ${FULLBOARD_ACCOUNT_CODE} mencukupi untuk reservasi internal.`
+      : `Sisa pagu efektif akun ${FULLBOARD_ACCOUNT_CODE} tidak mencukupi untuk nominal simulasi.`,
+  };
+}
+
+/**
+ * Atomically records a BOOKING_SUBBAG tagihan and locks budget on account 524114 inside a SQLite transaction.
+ */
+export function confirmFullboardBooking(input: {
+  clientRequestId: unknown;
+  participants: unknown;
+  days: unknown;
+  role: DemoRole;
+}): ConfirmFullboardBookingResult {
+  if (input.role !== 'SUB-PWK') {
+    throw new RoleForbiddenError('Hanya role SUB-PWK yang dapat mengunci pagu dan mengajukan Booking.');
+  }
+
+  const clientRequestId = assertValidUuid(input.clientRequestId);
+  const participants = assertPositiveInteger(input.participants, 'Jumlah peserta');
+  const days = assertPositiveInteger(input.days, 'Jumlah hari');
+
+  const db = getDb();
+  const sqlite = getSqlite();
+
+  return sqlite.transaction(() => {
+    const existing = db
+      .select()
+      .from(tagihan)
+      .where(eq(tagihan.clientRequestId, clientRequestId))
+      .get();
+
+    const account = getFullboardAccountOrThrow();
+
+    if (existing) {
+      return {
+        idempotent: true,
+        tagihan: existing,
+        account: toBudgetAccountView(account),
+      };
+    }
+
+    const amount = participants * days * FULLBOARD_JAKARTA_RATE;
+    const sisa = computeSisaPaguEfektif(account);
+
+    if (amount > sisa) {
+      throw new InsufficientBalanceError(
+        `Saldo pagu efektif akun ${FULLBOARD_ACCOUNT_CODE} tidak mencukupi untuk Booking ini.`,
+      );
+    }
+
+    const tagihanNo = buildNextTagihanNo(account.fiscalYear);
+    const createdAt = new Date().toISOString();
+
+    const inserted = db
+      .insert(tagihan)
+      .values({
+        tagihanNo,
+        clientRequestId,
+        accountCode: FULLBOARD_ACCOUNT_CODE,
+        unitCode: DEMO_UNIT_CODE,
+        activityName: FULLBOARD_ACTIVITY_NAME,
+        participants,
+        days,
+        unitRate: FULLBOARD_JAKARTA_RATE,
+        amount,
+        stage: 'BOOKING_SUBBAG',
+        picName: null,
+        stNo: null,
+        ndNo: null,
+        spbyNo: null,
+        isDemoSeed: 0,
+        createdAt,
+      })
+      .returning()
+      .get();
+
+    const updatedAccount = db
+      .update(budgetAccounts)
+      .set({ blocked: sql`${budgetAccounts.blocked} + ${amount}` })
+      .where(eq(budgetAccounts.code, FULLBOARD_ACCOUNT_CODE))
+      .returning()
+      .get();
+
+    if (!updatedAccount) {
+      throw new Error(`Gagal memperbarui saldo blocked akun ${FULLBOARD_ACCOUNT_CODE}.`);
+    }
+
+    return {
+      idempotent: false,
+      tagihan: inserted,
+      account: toBudgetAccountView(updatedAccount),
+    };
+  })();
+}
+
 /**
  * Queries SQLite and aggregates accounts, KPI totals, 12-month RPD series, and RPD consistency score.
  */
@@ -83,18 +352,7 @@ export function getDashboardData(): DashboardData {
     .orderBy(desc(budgetAccounts.code))
     .all();
 
-  const accounts: Array<BudgetAccountView> = rawAccounts.map((row) => ({
-    code: row.code,
-    name: row.name,
-    kro: row.kro,
-    unitCode: row.unitCode,
-    fiscalYear: row.fiscalYear,
-    paguRevisi: row.paguRevisi,
-    realisasi: row.realisasi,
-    outstanding: row.outstanding,
-    blocked: row.blocked,
-    sisaPaguEfektif: computeSisaPaguEfektif(row),
-  }));
+  const accounts: Array<BudgetAccountView> = rawAccounts.map(toBudgetAccountView);
 
   const rawRpd = db
     .select()
