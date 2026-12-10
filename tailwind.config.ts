@@ -25,6 +25,11 @@ const config: Config = {
           DEFAULT: 'var(--line)',
           strong: 'var(--line-strong)',
         },
+        brand: {
+          DEFAULT: 'var(--brand)',
+          hover: 'var(--brand-hover)',
+          tint: 'var(--brand-tint)',
+        },
         accent: {
           DEFAULT: 'var(--accent)',
           hover: 'var(--accent-hover)',
@@ -40,9 +45,9 @@ const config: Config = {
         },
       },
       borderRadius: {
-        card: '10px',
-        control: '7px',
-        chip: '5px',
+        card: '12px',
+        control: '8px',
+        chip: '6px',
       },
       boxShadow: {
         card: 'var(--shadow-card)',

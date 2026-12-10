@@ -86,7 +86,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           onChange={(event) => setUsername(event.target.value)}
           disabled={isSubmitting}
           placeholder="Masukkan username demo"
-          className="w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:opacity-60"
+          className="w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:opacity-60"
         />
       </div>
 
@@ -104,7 +104,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           onChange={(event) => setPassword(event.target.value)}
           disabled={isSubmitting}
           placeholder="Masukkan password demo"
-          className="w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:opacity-60"
+          className="w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:opacity-60"
         />
       </div>
 
@@ -118,7 +118,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       </button>
 
       <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-ink-3">
-        <LockKeyhole className="h-3 w-3 text-accent" strokeWidth={1.75} aria-hidden="true" />
+        <LockKeyhole className="h-3 w-3 text-brand" strokeWidth={1.75} aria-hidden="true" />
         <span>Sesi terenkripsi HMAC • Cookie HttpOnly</span>
       </div>
     </form>

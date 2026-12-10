@@ -116,7 +116,7 @@ describe('Role Guardrail & Cookie-Only Server Enforcement (#5)', () => {
     expect(summary.allowedActions).toEqual(['simulasi_booking_fullboard_524114']);
     expect(summary.accounts).toHaveLength(2);
     expect(JSON.stringify(summary)).not.toContain('TAG-2026-');
-    expect(JSON.stringify(summary)).not.toContain('Budi Contoh');
+    expect(JSON.stringify(summary)).not.toContain('Bima Jatmiko Abadi');
 
     const keuSummary = buildSyntheticCopilotSummary('KEU-SATKER', dashboard.fiscalYear, dashboard.unitCode, dashboard.accounts);
     expect(keuSummary.role).toBe('KEU-SATKER');

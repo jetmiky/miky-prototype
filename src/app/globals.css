@@ -3,26 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --bg: #F6F6F4;
+  --bg: #F6F8FB;
   --surface: #FFFFFF;
-  --well: #EFEEEB;
-  --ink: #0F1B2D;
-  --ink-2: #5A5F66;
-  --ink-3: #8A8D93;
-  --line: #E4E3DF;
-  --line-strong: #D3D2CD;
-  --accent: #0F6B4F;
-  --accent-hover: #0B5540;
-  --accent-tint: #E6F1EC;
-  --warn: #B7791F;
-  --warn-tint: #FBF3E2;
-  --danger: #B42318;
-  --danger-tint: #FBEAE8;
+  --well: #EEF2F7;
+  --ink: #0A1628;
+  --ink-2: #475569;
+  --ink-3: #8391A5;
+  --line: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --brand: #2B5CE6;
+  --brand-hover: #1D4ED8;
+  --brand-tint: #EEF4FF;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-tint: #ECFDF5;
+  --warn: #D97706;
+  --warn-tint: #FFFBEB;
+  --danger: #DC2626;
+  --danger-tint: #FEF2F2;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --shadow-card: 0 1px 2px rgb(15 27 45 / 0.04);
-  --shadow-float: 0 0 0 1px rgb(15 27 45 / 0.06), 0 1px 2px rgb(15 27 45 / 0.08), 0 16px 32px -16px rgb(15 27 45 / 0.22);
+  --shadow-card: 0 0 0 1px rgb(10 22 40 / 0.04), 0 1px 2px rgb(10 22 40 / 0.04), 0 4px 12px -4px rgb(10 22 40 / 0.04);
+  --shadow-float: 0 0 0 1px rgb(10 22 40 / 0.07), 0 4px 12px rgb(10 22 40 / 0.08), 0 20px 40px -16px rgb(10 22 40 / 0.22);
 }
 
 @layer base {
@@ -36,8 +39,18 @@
     @apply bg-bg text-ink;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--ink-3);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 }
@@ -51,7 +64,7 @@
 }
 
 .press:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .press:disabled:active {
@@ -66,26 +79,26 @@
   .lift-hover:hover {
     transform: translateY(-1px);
     border-color: var(--line-strong);
-    box-shadow: 0 0 0 1px rgb(15 27 45 / 0.04), 0 4px 12px -6px rgb(15 27 45 / 0.12);
+    box-shadow: 0 0 0 1px rgb(10 22 40 / 0.05), 0 8px 20px -8px rgb(10 22 40 / 0.14);
   }
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, var(--well) 25%, #F7F7F5 50%, var(--well) 75%);
+  background: linear-gradient(90deg, var(--well) 25%, #F8FAFC 50%, var(--well) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 
 .mike-copilot-theme {
   font-family: inherit;
-  --copilot-kit-primary-color: #0F1B2D;
+  --copilot-kit-primary-color: #0A1628;
   --copilot-kit-contrast-color: #FFFFFF;
   --copilot-kit-background-color: #FFFFFF;
-  --copilot-kit-input-background-color: #F6F6F4;
-  --copilot-kit-secondary-color: #EFEEEB;
-  --copilot-kit-secondary-contrast-color: #0F1B2D;
-  --copilot-kit-separator-color: #E4E3DF;
-  --copilot-kit-muted-color: #8A8D93;
+  --copilot-kit-input-background-color: #F6F8FB;
+  --copilot-kit-secondary-color: #EEF2F7;
+  --copilot-kit-secondary-contrast-color: #0A1628;
+  --copilot-kit-separator-color: #E2E8F0;
+  --copilot-kit-muted-color: #8391A5;
 }
 
 .mike-copilot-theme .copilotKitChat {
@@ -112,7 +125,7 @@
   -webkit-overflow-scrolling: touch;
   margin: 0.75rem 0;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   background-color: var(--surface);
 }
 
@@ -128,7 +141,7 @@
   display: block;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   margin: 0.75rem 0;
   background-color: var(--surface);
 }
@@ -159,11 +172,11 @@
 }
 
 .mike-copilot-theme .copilotKitMarkdown tbody tr:nth-child(even) {
-  background-color: rgb(239 238 235 / 0.35);
+  background-color: rgb(238 242 247 / 0.48);
 }
 
 .mike-copilot-theme .copilotKitMarkdown tbody tr:hover {
-  background-color: rgb(239 238 235 / 0.65);
+  background-color: rgb(238 242 247 / 0.85);
   transition: background-color 150ms ease;
 }
 
@@ -189,7 +202,7 @@
 }
 
 .mike-copilot-theme .copilotKitMessages footer .suggestions .suggestion {
-  border-radius: 7px;
+  border-radius: 8px;
   border-color: var(--line);
   background-color: var(--surface);
   color: var(--ink-2);
@@ -200,9 +213,9 @@
 }
 
 .mike-copilot-theme .copilotKitMessages footer .suggestions .suggestion:not(:disabled):hover {
-  border-color: var(--line-strong);
-  background-color: var(--well);
-  color: var(--ink);
+  border-color: var(--brand);
+  background-color: var(--brand-tint);
+  color: var(--brand);
   transform: none;
 }
 

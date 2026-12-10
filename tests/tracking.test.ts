@@ -110,22 +110,22 @@ describe('Tagihan tracking read-only search and 5-stage stepper (#7)', () => {
     expect(bySt.matches[0]?.stage).toBe('SPM_SAKTI');
 
     // Case-insensitive partial & full pic_name single match
-    const byPartialSinglePic = searchTagihan('siti');
+    const byPartialSinglePic = searchTagihan('hilman');
     expect(byPartialSinglePic.matches).toHaveLength(1);
     expect(byPartialSinglePic.matches[0]?.tagihanNo).toBe('TAG-2026-0003');
-    expect(searchTagihan('siti simulasi').matches).toHaveLength(1);
+    expect(searchTagihan('hilman fauzi').matches).toHaveLength(1);
 
-    // Case-insensitive partial & full pic_name multi-match (Budi / budi -> Budi Contoh rows)
-    const byPartialBudi = searchTagihan('Budi');
-    expect(byPartialBudi.matches.map((m) => m.tagihanNo)).toEqual([
+    // Case-insensitive partial & full pic_name multi-match (Bima / bima -> Bima Jatmiko Abadi rows)
+    const byPartialBima = searchTagihan('Bima');
+    expect(byPartialBima.matches.map((m) => m.tagihanNo)).toEqual([
       'TAG-2026-0001',
       'TAG-2026-0002',
     ]);
-    expect(searchTagihan('budi').matches.map((m) => m.tagihanNo)).toEqual([
+    expect(searchTagihan('bima').matches.map((m) => m.tagihanNo)).toEqual([
       'TAG-2026-0001',
       'TAG-2026-0002',
     ]);
-    expect(byPartialBudi.matches.map((m) => m.stage)).toEqual([
+    expect(byPartialBima.matches.map((m) => m.stage)).toEqual([
       'VERIFIKASI_SPBY',
       'PROSES_BENDAHARA',
     ]);

@@ -66,7 +66,7 @@ export function PrototypePageShell({
                     {isActive ? (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-2.5 -bottom-[13px] hidden h-[2px] bg-ink lg:block"
+                        className="absolute inset-x-2.5 -bottom-[13px] hidden h-[2px] rounded-full bg-brand lg:block"
                       />
                     ) : null}
                   </Link>

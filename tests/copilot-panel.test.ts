@@ -22,7 +22,7 @@ describe('Copilot panel fullscreen and markdown table styling', () => {
     expect(isNumericTableCellText('Belanja Perjalanan Dinas')).toBe(false);
     expect(isNumericTableCellText('524114')).toBe(false);
     expect(isNumericTableCellText('2026')).toBe(false);
-    expect(isNumericTableCellText('Budi Contoh')).toBe(false);
+    expect(isNumericTableCellText('Bima Jatmiko Abadi')).toBe(false);
     expect(isNumericTableCellText('TAG-2026-001')).toBe(false);
     expect(isNumericTableCellText('10 Des 2026')).toBe(false);
   });

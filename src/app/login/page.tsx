@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const safeNext = sanitizeNextPath(rawNext);
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-bg px-4 py-12">
+    <div className="flex min-h-screen flex-col justify-center bg-bg bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(43,92,230,0.06),transparent)] px-4 py-12">
       <div className="mx-auto w-full max-w-[400px] animate-fade-up rounded-card border border-line bg-surface p-6 shadow-card sm:p-7">
         <div className="mb-6 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -37,8 +37,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <p className="text-xs text-ink-2">Agentic Pra-SAKTI & Treasury Copilot</p>
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-chip bg-accent-tint px-2 py-0.5 text-[11px] font-medium text-accent">
-            <span className="h-[5px] w-[5px] rounded-full bg-accent" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-chip bg-brand-tint px-2 py-0.5 text-[11px] font-medium text-brand">
+            <span className="h-[5px] w-[5px] rounded-full bg-brand" aria-hidden="true" />
             PoC
           </span>
         </div>

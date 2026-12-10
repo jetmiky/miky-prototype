@@ -91,7 +91,7 @@ export function DashboardHeader({
                   {isDashboard ? (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2.5 -bottom-[13px] h-[2px] bg-ink"
+                      className="absolute inset-x-2.5 -bottom-[13px] h-[2px] rounded-full bg-brand"
                     />
                   ) : null}
                 </Link>
@@ -123,7 +123,7 @@ export function DashboardHeader({
                   width: `${thumb.width}px`,
                   transform: `translateX(${thumb.left - 3}px)`,
                 }}
-                className="pointer-events-none absolute inset-y-[3px] left-[3px] rounded-[5px] bg-surface shadow-[0_0_0_1px_rgb(15_27_45/0.06),0_1px_2px_rgb(15_27_45/0.08)] transition-[transform,width] duration-[240ms] ease-out-strong"
+                className="pointer-events-none absolute inset-y-[3px] left-[3px] rounded-[6px] bg-surface shadow-[0_0_0_1px_rgb(10_22_40/0.06),0_1px_2px_rgb(10_22_40/0.08)] transition-[transform,width] duration-[240ms] ease-out-strong"
               />
             ) : null}
             {DEMO_ROLES.map((candidate) => {
@@ -140,11 +140,11 @@ export function DashboardHeader({
                   title={getDemoRoleLabel(candidate)}
                   aria-pressed={active}
                   className={cn(
-                    'press relative z-10 rounded-[5px] px-2.5 py-1 font-mono text-xs font-medium',
+                    'press relative z-10 rounded-[6px] px-2.5 py-1 font-mono text-xs font-medium',
                     active ? 'text-ink' : 'text-ink-2 hover:text-ink',
                     !thumb &&
                       active &&
-                      'bg-surface shadow-[0_0_0_1px_rgb(15_27_45/0.06),0_1px_2px_rgb(15_27_45/0.08)]',
+                      'bg-surface shadow-[0_0_0_1px_rgb(10_22_40/0.06),0_1px_2px_rgb(10_22_40/0.08)]',
                     isSwitchingRole && 'cursor-wait opacity-70',
                   )}
                 >
