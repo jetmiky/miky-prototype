@@ -55,7 +55,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
   if (pathname === '/login') {
     if (isAuthenticated) {
-      return NextResponse.redirect(new URL('/', request.url));
+      return relativeRedirect('/');
     }
     return NextResponse.next();
   }
@@ -71,13 +71,22 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const loginUrl = new URL('/login', request.url);
-  if (pathname !== '/') {
-    loginUrl.searchParams.set('next', `${pathname}${search}`);
-  }
-  return NextResponse.redirect(loginUrl);
+  const loginPath =
+    pathname !== '/' ? `/login?next=${encodeURIComponent(`${pathname}${search}`)}` : '/login';
+  return relativeRedirect(loginPath);
 }
 
 export const config = {
   matcher: ['/(.*)'],
 };
+
+/**
+ * Relative redirect so the browser keeps the public host (e.g. behind Tailscale Funnel,
+ * where request.url resolves to the internal localhost origin).
+ */
+function relativeRedirect(location: string): NextResponse {
+  return new NextResponse(null, {
+    status: 307,
+    headers: { Location: location, 'Cache-Control': 'no-store' },
+  });
+}
