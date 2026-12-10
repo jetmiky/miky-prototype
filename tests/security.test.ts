@@ -232,7 +232,7 @@ describe('Login session auth, Basic Auth fallback, and Next.js middleware', () =
     const res = await middleware(req);
 
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('/login');
+    expect(res.headers.get('location')).toBe('http://localhost:3000/login');
     expect(res.headers.get('WWW-Authenticate')).toBeNull();
   });
 
@@ -241,7 +241,7 @@ describe('Login session auth, Basic Auth fallback, and Next.js middleware', () =
     const res = await middleware(req);
 
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('/login?next=%2Fkonsep-mcp');
+    expect(res.headers.get('location')).toBe('http://localhost:3000/login?next=%2Fkonsep-mcp');
   });
 
   it('returns 401 JSON without WWW-Authenticate for unauthenticated POST /api/copilotkit', async () => {
@@ -286,7 +286,7 @@ describe('Login session auth, Basic Auth fallback, and Next.js middleware', () =
     });
     const loginRedirectRes = await middleware(loginRedirectReq);
     expect(loginRedirectRes.status).toBe(307);
-    expect(loginRedirectRes.headers.get('location')).toBe('/');
+    expect(loginRedirectRes.headers.get('location')).toBe('http://localhost:3000/');
 
     const tamperedReq = new NextRequest('http://localhost:3000/api/copilotkit', {
       method: 'POST',

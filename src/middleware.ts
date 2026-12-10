@@ -55,7 +55,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
   if (pathname === '/login') {
     if (isAuthenticated) {
-      return relativeRedirect('/');
+      return publicRedirect(request, '/');
     }
     return NextResponse.next();
   }
@@ -73,7 +73,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
   const loginPath =
     pathname !== '/' ? `/login?next=${encodeURIComponent(`${pathname}${search}`)}` : '/login';
-  return relativeRedirect(loginPath);
+  return publicRedirect(request, loginPath);
 }
 
 export const config = {
@@ -81,12 +81,18 @@ export const config = {
 };
 
 /**
- * Relative redirect so the browser keeps the public host (e.g. behind Tailscale Funnel,
- * where request.url resolves to the internal localhost origin).
+ * Absolute redirect on the public origin. Behind Tailscale Funnel, request.url resolves to the
+ * internal localhost origin, so prefer PUBLIC_ORIGIN, then forwarded/host headers.
  */
-function relativeRedirect(location: string): NextResponse {
-  return new NextResponse(null, {
-    status: 307,
-    headers: { Location: location, 'Cache-Control': 'no-store' },
-  });
+function publicRedirect(request: NextRequest, location: string): NextResponse {
+  const envOrigin = process.env.PUBLIC_ORIGIN?.trim();
+  let origin = envOrigin && /^https?:\/\//.test(envOrigin) ? envOrigin : '';
+  if (!origin) {
+    const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+    const proto = request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
+    origin = host && !/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? `${proto}://${host}` : new URL(request.url).origin;
+  }
+  const res = NextResponse.redirect(new URL(location, origin), 307);
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
 }
