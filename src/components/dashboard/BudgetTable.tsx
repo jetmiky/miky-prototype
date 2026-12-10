@@ -109,40 +109,46 @@ export function BudgetTable({ accounts, kpiTotals }: BudgetTableProps) {
                 >
                   <td
                     className={cn(
-                      'whitespace-nowrap px-4 py-2.5 font-mono text-xs font-semibold text-ink',
+                      'whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-ink',
                       isFlashing && 'border-l-2 border-l-accent',
                     )}
                   >
-                    {account.code}
+                    <span className="rounded-chip bg-well px-2 py-0.5 text-ink">
+                      {account.code}
+                    </span>
                   </td>
-                  <td className="px-4 py-2.5 text-[13px] text-ink">{account.name}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-ink-2">
+                  <td className="px-4 py-3 text-[13px] text-ink">{account.name}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-ink-2">
                     {account.kro}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-right font-sans text-[13px] font-medium text-ink tabular-nums">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-sans text-[13px] font-medium text-ink tabular-nums">
                     {formatRupiah(account.paguRevisi)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-right font-sans text-[13px] text-ink-2 tabular-nums">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-sans text-[13px] text-ink-2 tabular-nums">
                     {formatRupiah(account.realisasi)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-right font-sans text-[13px] text-ink-2 tabular-nums">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-sans text-[13px] text-ink-2 tabular-nums">
                     {formatRupiah(account.outstanding)}
                   </td>
                   <td
                     className={cn(
-                      'whitespace-nowrap px-4 py-2.5 text-right font-sans text-[13px] tabular-nums',
+                      'whitespace-nowrap px-4 py-3 text-right font-sans text-[13px] tabular-nums',
                       account.blocked > 0 ? 'font-medium text-warn' : 'text-ink-2',
                     )}
                   >
                     {formatRupiah(account.blocked)}
                   </td>
-                  <td
-                    className={cn(
-                      'whitespace-nowrap px-4 py-2.5 text-right font-sans text-[13px] font-semibold tabular-nums',
-                      account.sisaPaguEfektif < 0 ? 'text-danger' : 'text-accent',
-                    )}
-                  >
-                    {formatRupiah(account.sisaPaguEfektif)}
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-sans text-[13px] font-semibold tabular-nums">
+                    <span
+                      className={cn(
+                        'inline-block rounded-chip px-2 py-0.5',
+                        account.sisaPaguEfektif < 0
+                          ? 'bg-danger-tint text-danger'
+                          : 'bg-accent-tint text-accent',
+                      )}
+                    >
+                      {formatRupiah(account.sisaPaguEfektif)}
+                    </span>
                   </td>
                 </tr>
               );

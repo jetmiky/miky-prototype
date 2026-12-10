@@ -93,7 +93,7 @@ export function TagihanTrackingCard({ query, status, parsed }: TagihanTrackingCa
           <span className="font-mono font-semibold text-ink">{parsed.query || query || '—'}</span>.
           Gunakan nomor Tagihan persis (mis. <span className="font-mono">TAG-2026-0001</span>),
           nomor ST persis (<span className="font-mono">ST-901/DEMO/2026</span>), atau nama PIC
-          (mis. <span className="font-mono">Budi</span>).
+          (mis. <span className="font-mono">Bima</span>).
         </p>
       </div>
     );

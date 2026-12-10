@@ -78,10 +78,11 @@ export function CopilotDrawerShell({
         onClick={onOpen}
         aria-label="Buka MIKE Copilot"
         aria-expanded="false"
-        className="press fixed bottom-6 right-6 z-40 inline-flex origin-bottom-right animate-pop-in items-center gap-2 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-white shadow-float hover:bg-ink/90"
+        className="press fixed bottom-6 right-6 z-40 inline-flex origin-bottom-right animate-pop-in items-center gap-2 rounded-control border border-ink bg-ink px-4 py-2.5 text-sm font-medium text-white shadow-float hover:bg-ink/90"
       >
+        <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
         <MessageSquareText
-          className="h-4 w-4 text-white/70"
+          className="h-4 w-4 text-white/80"
           strokeWidth={1.75}
           aria-hidden="true"
         />

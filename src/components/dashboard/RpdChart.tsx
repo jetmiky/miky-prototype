@@ -51,8 +51,8 @@ function RpdTooltip({ active, payload, label }: CustomTooltipProps) {
           <span className="font-medium text-ink">{formatRupiah(point.targetAmount)}</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-accent">Realisasi Bulanan:</span>
-          <span className="font-medium text-accent">{formatRupiah(point.realisasiAmount)}</span>
+          <span className="text-brand">Realisasi Bulanan:</span>
+          <span className="font-medium text-brand">{formatRupiah(point.realisasiAmount)}</span>
         </div>
         <div className="my-1 border-t border-line" />
         <div className="flex items-center justify-between gap-4">
@@ -61,7 +61,7 @@ function RpdTooltip({ active, payload, label }: CustomTooltipProps) {
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="text-ink-3">Kumulatif Realisasi:</span>
-          <span className="text-accent">{formatRupiah(point.cumulativeRealisasi)}</span>
+          <span className="text-brand">{formatRupiah(point.cumulativeRealisasi)}</span>
         </div>
       </div>
     </div>
@@ -117,29 +117,35 @@ export function RpdChart({ rpdSeries }: RpdChartProps) {
             {mounted ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                  <CartesianGrid stroke="#EFEEEB" vertical={false} />
+                  <defs>
+                    <linearGradient id="rpdRealisasiGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2B5CE6" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#4F7AF0" stopOpacity={0.9} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="#EEF2F7" vertical={false} />
                   <XAxis
                     dataKey="monthLabel"
-                    tick={{ fontSize: 12, fill: '#8A8D93' }}
-                    axisLine={{ stroke: '#E4E3DF' }}
+                    tick={{ fontSize: 12, fill: '#8391A5' }}
+                    axisLine={{ stroke: '#E2E8F0' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 12, fill: '#8A8D93' }}
+                    tick={{ fontSize: 12, fill: '#8391A5' }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(value: number) => `${value} jt`}
                   />
-                  <Tooltip content={<RpdTooltip />} cursor={{ fill: '#EFEEEB' }} />
+                  <Tooltip content={<RpdTooltip />} cursor={{ fill: 'rgba(238, 242, 247, 0.7)' }} />
                   <Legend
-                    wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#5A5F66' }}
+                    wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#475569' }}
                     iconType="circle"
                   />
                   <Bar
                     dataKey="targetMillions"
                     name="Target RPD"
-                    fill="#D3D2CD"
-                    radius={[4, 4, 0, 0]}
+                    fill="#CBD5E1"
+                    radius={[5, 5, 0, 0]}
                     maxBarSize={24}
                     isAnimationActive={shouldAnimate}
                     animationDuration={700}
@@ -148,8 +154,8 @@ export function RpdChart({ rpdSeries }: RpdChartProps) {
                   <Bar
                     dataKey="realisasiMillions"
                     name="Realisasi"
-                    fill="#0F6B4F"
-                    radius={[4, 4, 0, 0]}
+                    fill="url(#rpdRealisasiGrad)"
+                    radius={[5, 5, 0, 0]}
                     maxBarSize={24}
                     isAnimationActive={shouldAnimate}
                     animationDuration={700}

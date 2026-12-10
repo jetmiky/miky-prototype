@@ -10,7 +10,7 @@ export const ROLE_PROMPTS: Record<DemoRole, ReadonlyArray<string>> = {
   'KEU-SATKER': [
     'Periksa ringkasan sisa pagu akun 524114 dan 524111.',
     'Jelaskan hasil cek usulan revisi PDF saat ini.',
-    'Lacak tagihan PIC Budi Contoh',
+    'Lacak tagihan PIC Bima Jatmiko Abadi',
   ],
 };
 
@@ -72,8 +72,8 @@ export function getRoleChatSuggestions(
         message: 'Periksa ringkasan sisa pagu akun 524114 dan 524111 serta konsistensi RPD.',
       },
       {
-        title: 'Lacak Tagihan PIC Budi',
-        message: 'Lacak tagihan PIC Budi Contoh',
+        title: 'Lacak Tagihan PIC Bima',
+        message: 'Lacak tagihan PIC Bima Jatmiko Abadi',
       },
     ];
   }
@@ -90,8 +90,8 @@ export function getRoleChatSuggestions(
           'Bagaimana proyeksi sisa pagu akun 524114 dan 524111 setelah revisi disetujui?',
       },
       {
-        title: 'Lacak Tagihan PIC Budi',
-        message: 'Lacak tagihan PIC Budi Contoh',
+        title: 'Lacak Tagihan PIC Bima',
+        message: 'Lacak tagihan PIC Bima Jatmiko Abadi',
       },
     ];
   }
@@ -106,8 +106,8 @@ export function getRoleChatSuggestions(
       message: 'Bagaimana posisi realisasi terhadap target RPD dan akun yang perlu perhatian?',
     },
     {
-      title: 'Lacak Tagihan PIC Budi',
-      message: 'Lacak tagihan PIC Budi Contoh',
+      title: 'Lacak Tagihan PIC Bima',
+      message: 'Lacak tagihan PIC Bima Jatmiko Abadi',
     },
   ];
 }
